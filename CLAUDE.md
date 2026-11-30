@@ -64,9 +64,11 @@ The `PLAN.md`/`REVIEW.md` session-boundary sequence is **retired**. A plan is wr
 
 ## Current state
 
-### ★ START HERE — next: the `0.4.x` patch-line fixes (#570, #579)
+### ★ START HERE — next: the `0.4.x` patch-line fixes (#570, #579, #581)
 
-Both are unfixed; see the patch-line entry under Open work. #572 is fixed on `fix/572-shortcuts-bind-to`. #474 (comment/docstring trim) is done — PRs #573–#576, archived. `[Unreleased]` holds #563 (resize grip for undecorated windows), #567 (C/POSIX locale), #565 (undecorated shell title bar), #564 (splash nearly transparent during the build), #560 (a check item's shortcut never flipped its checkmark) and #572 (`Shortcuts.bind_to(app)` bound nothing). All of them are on `0.4.x — Patch line` (maintainer, 2026-11-26).
+All three are unfixed; see the patch-line entry under Open work. #572 is fixed on `fix/572-shortcuts-bind-to`.
+
+⚠ **No review round is recorded for any `[Unreleased]` PR except #580** (#566, #568, #569, #571, #578 — no GitHub review, no commit cites one). Run ONE review over `git diff v0.4.9..main -- src/` before promoting the next release (agreed 2026-11-30). #474 (comment/docstring trim) is done — PRs #573–#576, archived. `[Unreleased]` holds #563 (resize grip for undecorated windows), #567 (C/POSIX locale), #565 (undecorated shell title bar), #564 (splash nearly transparent during the build), #560 (a check item's shortcut never flipped its checkmark) and #572 (`Shortcuts.bind_to(app)` bound nothing). All of them are on `0.4.x — Patch line` (maintainer, 2026-11-26).
 
 **Released: `0.4.9` (2026-11-23)** — *Page-change scope, disabled menu items and form button owners* (#547, #555, #556, #553), verified 11/11 by `development/verify_release.py 0.4.9`. History of every release is in the archive.
 
@@ -96,7 +98,7 @@ Both are unfixed; see the patch-line entry under Open work. #572 is fixed on `fi
 
 ### `0.4.x — Patch line` (fixes only)
 
-**Open (2026-11-30): #572** (fixed on `fix/572-shortcuts-bind-to` — `bind_to`/`unbind_from` resolve a public window to its `_internal`; a toolbar menu shortcut had masked it by binding the same window), #579 (a check item's shortcut is displayed nowhere — no shortcut label on the themed row, no native accelerator; unfixed) and #570 (a `size=` window is not centered: an unmapped window reports 200x200 on Windows and 1x1 on X11; unfixed). #560, #563, #564, #565 and #567 are merged to `main` (unreleased) and closed. Left out of #533: a `Label()` built with no text, then given text, then an icon still shows only the icon — unfiled. #422, #447 and #469 were closed as not planned; #469 is to be revisited only if the misdelivery becomes visible in a real app.
+**Open (2026-11-30): #572** (fixed on `fix/572-shortcuts-bind-to` — `bind_to`/`unbind_from` resolve a public window to its `_internal`; a toolbar menu shortcut had masked it by binding the same window), #579 (a check item's shortcut is displayed nowhere — no shortcut label on the themed row, no native accelerator; unfixed), #581 (toolbar menu shortcuts ride the author's `Shortcuts` bindings: `unbind_from(app)` kills them, a later menu change re-binds what the author unbound, and they fire in any other `bind_to` window; direction — the menu binds its own keys on its own window; unfixed) and #570 (a `size=` window is not centered: an unmapped window reports 200x200 on Windows and 1x1 on X11; unfixed). #560, #563, #564, #565 and #567 are merged to `main` (unreleased) and closed. Left out of #533: a `Label()` built with no text, then given text, then an icon still shows only the icon — unfiled. #422, #447 and #469 were closed as not planned; #469 is to be revisited only if the misdelivery becomes visible in a real app.
 
 - **Not filed, found while fixing #207:** `bs.ContextMenu(tree)` never *opens* on a `Tree` row right-click (`TreeItem._on_right_click` breaks first; `Tree.set_context_menu()` is the supported path and works), and every `ContextMenu.add_item` raises a background `TclError: unknown color name ""` that Python never sees — a test asserting an empty `bgerror` around a menu build fails on it.
 
