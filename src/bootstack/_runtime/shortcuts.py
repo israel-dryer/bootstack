@@ -305,7 +305,8 @@ class Shortcuts:
         """Remove all shortcut bindings from a window.
 
         Args:
-            window: The window to unbind shortcuts from.
+            window: The window to unbind shortcuts from — an `App`,
+                `AppShell`, `Workbench` or `Window`.
         """
         window = _resolve_window(window)
         if window not in self._bound_windows:
