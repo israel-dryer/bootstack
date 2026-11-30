@@ -64,9 +64,9 @@ The `PLAN.md`/`REVIEW.md` session-boundary sequence is **retired**. A plan is wr
 
 ## Current state
 
-### ★ START HERE — next: the `0.4.x` patch-line fixes (#572, #570)
+### ★ START HERE — next: the `0.4.x` patch-line fixes (#570, #579)
 
-Both are unfixed; see the patch-line entry under Open work. #560 is fixed on `fix/560-check-shortcut`. #474 (comment/docstring trim) is done — PRs #573–#576, archived. `[Unreleased]` holds #563 (resize grip for undecorated windows), #567 (C/POSIX locale), #565 (undecorated shell title bar), #564 (splash nearly transparent during the build) and #560 (a check item's shortcut never flipped its checkmark). All of them are on `0.4.x — Patch line` (maintainer, 2026-11-26).
+Both are unfixed; see the patch-line entry under Open work. #572 is fixed on `fix/572-shortcuts-bind-to`. #474 (comment/docstring trim) is done — PRs #573–#576, archived. `[Unreleased]` holds #563 (resize grip for undecorated windows), #567 (C/POSIX locale), #565 (undecorated shell title bar), #564 (splash nearly transparent during the build), #560 (a check item's shortcut never flipped its checkmark) and #572 (`Shortcuts.bind_to(app)` bound nothing). All of them are on `0.4.x — Patch line` (maintainer, 2026-11-26).
 
 **Released: `0.4.9` (2026-11-23)** — *Page-change scope, disabled menu items and form button owners* (#547, #555, #556, #553), verified 11/11 by `development/verify_release.py 0.4.9`. History of every release is in the archive.
 
@@ -80,7 +80,7 @@ Both are unfixed; see the patch-line entry under Open work. #560 is fixed on `fi
 |---|---|
 | `main` | `799e6820` (2026-11-23, `Release 0.4.9`), tagged `v0.4.9`. Verify with `git rev-parse origin/main` |
 | branches | `main` only on the remote (2026-11-23) |
-| next release | none queued; `[Unreleased]`: #563, #564, #565, #567 |
+| next release | none queued; `[Unreleased]`: #560, #563, #564, #565, #567, #572 |
 | CI | `ci.yml`: `headless`, `tests` (ubuntu + windows matrix), `tests-uv`, `docs`. **No macOS leg** (#452). All six jobs green at `799e6820` (2026-11-23, `Release 0.4.9`) |
 | `tests-uv` | Windows, uv-managed Python — **a different Tk from every other leg**, which is the whole point. First real run 2026-09-16, green. ⚠ `--python-preference only-managed` is load-bearing: without it uv may resolve the `setup-python` interpreter and the leg goes green having re-tested Tk 8.6.15 |
 | suite, Windows | CI, windows-latest py3.13: **`1762 / 22`, 35 legs** — 2026-09-16 at `65523dbb`. Local `py -3.12`: `1848 / 22`, 36 legs — 2026-11-23 at `a8114f6d` (`v0.4.9` minus the release commits). ⚠ **The two populations differ by 25 and nobody has explained why** — do not read one as a regression against the other |
@@ -96,7 +96,7 @@ Both are unfixed; see the patch-line entry under Open work. #560 is fixed on `fi
 
 ### `0.4.x — Patch line` (fixes only)
 
-**Open (2026-11-27): #560** (fixed on `fix/560-check-shortcut` — a check item's state is one variable on its `MenuItem` that both renderers bind; the same change stops the native menu bar resetting checkmarks on rebuild. left out: #579, a check item's shortcut is displayed nowhere — no shortcut label on the themed row, no native accelerator; unfixed), #572 (`Shortcuts.bind_to(app)` — the documented recipe — binds nothing on a public `App`/`Window`: `.bind` is missing and a bare `except` swallows it; unfixed — the fix also corrects the `Shortcuts.bind_to` docstring, held out of #474 for it) and #570 (a `size=` window is not centered: an unmapped window reports 200x200 on Windows and 1x1 on X11; unfixed). #563, #564, #565 and #567 are merged to `main` (unreleased) and closed. Left out of #533: a `Label()` built with no text, then given text, then an icon still shows only the icon — unfiled. #422, #447 and #469 were closed as not planned; #469 is to be revisited only if the misdelivery becomes visible in a real app.
+**Open (2026-11-30): #572** (fixed on `fix/572-shortcuts-bind-to` — `bind_to`/`unbind_from` resolve a public window to its `_internal`; a toolbar menu shortcut had masked it by binding the same window), #579 (a check item's shortcut is displayed nowhere — no shortcut label on the themed row, no native accelerator; unfixed) and #570 (a `size=` window is not centered: an unmapped window reports 200x200 on Windows and 1x1 on X11; unfixed). #560, #563, #564, #565 and #567 are merged to `main` (unreleased) and closed. Left out of #533: a `Label()` built with no text, then given text, then an icon still shows only the icon — unfiled. #422, #447 and #469 were closed as not planned; #469 is to be revisited only if the misdelivery becomes visible in a real app.
 
 - **Not filed, found while fixing #207:** `bs.ContextMenu(tree)` never *opens* on a `Tree` row right-click (`TreeItem._on_right_click` breaks first; `Tree.set_context_menu()` is the supported path and works), and every `ContextMenu.add_item` raises a background `TclError: unknown color name ""` that Python never sees — a test asserting an empty `bgerror` around a menu build fails on it.
 
