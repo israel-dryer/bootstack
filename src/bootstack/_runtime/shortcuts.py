@@ -143,6 +143,11 @@ class Shortcut:
         return f"<{'-'.join(tk_mods + [key_part])}>"
 
 
+def _resolve_window(window: Any) -> Any:
+    """The toolkit window behind a public window, or `window` itself."""
+    return getattr(window, "_internal", window)
+
+
 class Shortcuts:
     """Singleton service for managing keyboard shortcuts.
 
@@ -278,12 +283,14 @@ class Shortcuts:
         """Bind all registered shortcuts to a window.
 
         Args:
-            window: The window (App, Toplevel, Tk) to bind shortcuts to.
+            window: The window to bind shortcuts to — an `App`, `AppShell`,
+                `Workbench` or `Window`.
 
         Note:
             Shortcuts registered after calling bind_to will also be
             automatically bound to this window.
         """
+        window = _resolve_window(window)
         if window in self._bound_windows:
             return
 
@@ -300,6 +307,7 @@ class Shortcuts:
         Args:
             window: The window to unbind shortcuts from.
         """
+        window = _resolve_window(window)
         if window not in self._bound_windows:
             return
 
