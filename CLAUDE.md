@@ -66,7 +66,7 @@ The `PLAN.md`/`REVIEW.md` session-boundary sequence is **retired**. A plan is wr
 
 ### ★ START HERE — next: the `0.4.x` patch-line fix #581
 
-It is unfixed; see the patch-line entry under Open work. #579 is fixed in PR #584 and #582 in a PR stacked on it (`fix/582-app-position-stacked`, base `fix/579-check-item-shortcut` — merge #584 first) — both hand-tested on Windows, review round done (2026-11-30). #570 merged (PR #583) and stays open until verified on macOS.
+It is unfixed; see the patch-line entry under Open work. #579 merged (PR #584); #582 lands in PR #586 (#585 merged into its stacked base, not `main` — a kept base branch never retargets). Both hand-tested on Windows, review round done (2026-11-30); macOS unverified, so both issues stay open. #570 merged (PR #583) and stays open until verified on macOS.
 
 ⚠ **No review round is recorded for any `[Unreleased]` PR except #580** (#566, #568, #569, #571, #578 — no GitHub review, no commit cites one). Run ONE review over `git diff v0.4.9..main -- src/` before promoting the next release (agreed 2026-11-30). #474 (comment/docstring trim) is done — PRs #573–#576, archived. `[Unreleased]` holds #563 (resize grip for undecorated windows), #567 (C/POSIX locale), #565 (undecorated shell title bar), #564 (splash nearly transparent during the build), #560 (a check item's shortcut never flipped its checkmark), #572 (`Shortcuts.bind_to(app)` bound nothing) and #570 (a `size=` window not centered). All of them are on `0.4.x — Patch line` (maintainer, 2026-11-26).
 
