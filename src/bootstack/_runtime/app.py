@@ -470,7 +470,8 @@ class App(BaseWindow, WidgetCapabilitiesMixin, tkinter.Tk):
             override_redirect: If `True`, creates a window without standard
                 decorations (title bar, borders, etc.).
             center_on_screen: If True (default), center the app window on
-                the screen when `mainloop()` starts.
+                the screen when `mainloop()` starts. Ignored when `position`
+                is given or a remembered geometry is restored.
             on_close: Callback invoked when the user clicks the close button.
                 Return `False` to veto the close; return `None` or `True`
                 to allow it. Equivalent to calling `add_close_handler(fn)`
@@ -610,8 +611,11 @@ class App(BaseWindow, WidgetCapabilitiesMixin, tkinter.Tk):
             window_style=self.settings.window_style,
         )
 
-        if saved_geometry is not None:
-            self._apply_saved_geometry(saved_geometry)
+        # An explicit or restored position wins over centering in mainloop().
+        if self._position is not None:
+            self._center_on_screen = False
+        if saved_geometry is not None and self._apply_saved_geometry(saved_geometry):
+            self._center_on_screen = False
 
         # Apply bootstack-specific bindings
         apply_class_bindings(self)
@@ -731,22 +735,32 @@ class App(BaseWindow, WidgetCapabilitiesMixin, tkinter.Tk):
         geo = data.get('geometry') if isinstance(data, dict) else None
         return geo if isinstance(geo, str) and geo else None
 
-    def _apply_saved_geometry(self, geometry: str) -> None:
-        """Restore a saved 'WxH+X+Y' string, clamping off-screen positions."""
+    def _apply_saved_geometry(self, geometry: str) -> bool:
+        """Restore a saved 'WxH+X+Y' string, clamping off-screen positions.
+
+        Returns whether the geometry was applied.
+        """
         try:
             self.geometry(geometry)
             self.update_idletasks()
         except tkinter.TclError:
-            return
+            return False
         # If the saved position is on a now-disconnected monitor, drag it
         # back into a visible region so the window doesn't open invisibly.
+        # Read the position from the geometry: a window never shown reports
+        # winfo_x()/winfo_y() as 0.
         try:
+            import re
             from bootstack._runtime.window_utilities import WindowPositioning
-            x, y = self.winfo_x(), self.winfo_y()
+            match = re.fullmatch(r'\d+x\d+\+(-?\d+)\+(-?\d+)', self.wm_geometry())
+            if match is None:
+                return True
+            x, y = int(match.group(1)), int(match.group(2))
             x, y = WindowPositioning.ensure_on_screen(self, x, y)
             self.geometry(f'+{x}+{y}')
         except Exception:
             pass
+        return True
 
     def _save_window_state(self) -> None:
         """Write the current geometry to the state file."""

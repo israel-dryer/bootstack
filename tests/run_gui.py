@@ -95,6 +95,7 @@ HEADLESS = [
 # native Tcl-teardown failure, so each test runs in its own process.
 PER_TEST_ISOLATED = [
     "tests/widgets/public/test_app_config.py",
+    "tests/widgets/public/test_app_position_kept.py",
 ]
 
 
