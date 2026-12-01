@@ -387,6 +387,7 @@ class _ToplevelContextMenu(CustomConfigMixin):
             disabled: bool = False,
             key: str = None,
             variable: BooleanVar = None,
+            shortcut: str = None,
     ) -> CheckToggle:
         """Add a checkbutton to the menu.
 
@@ -398,11 +399,68 @@ class _ToplevelContextMenu(CustomConfigMixin):
             key: Optional unique identifier. Auto-generated if not provided.
             variable: A caller-owned variable holding the checked state, so it
                 can be changed without a click.
+            shortcut: Optional keyboard shortcut shown beside the item, in the
+                same forms `add_command` accepts. Display only.
         """
         var = variable if variable is not None else BooleanVar(value=value)
 
         def on_toggle():
             self._handle_item_click('checkbutton', text, command, var.get())
+
+        shortcut_display = format_shortcut(shortcut) if shortcut else None
+        if shortcut_display:
+            container = _CommandItemFrame(self._frame, variant='context-frame')
+            container.pack(fill='x', padx=0, pady=0)
+
+            cb = CheckToggle(
+                container,
+                text=text,
+                variable=var,
+                variant='context-check',
+                density=self._density,
+                command=on_toggle
+            )
+            cb.pack(side='left', fill='x', expand=True)
+
+            shortcut_label = Label(
+                container,
+                text=shortcut_display,
+                variant='context-label',
+                density=self._density,
+                padding=(0, 0, 4, 0)
+            )
+            shortcut_label.pack(side='right')
+
+            container.register_composite(cb)
+            container.register_composite(shortcut_label)
+            container._button = cb
+            # The composite swallows the click on either child; toggle here.
+            container.on_invoked(lambda _e: cb.invoke())
+
+            # The composite pushes `selected` to every child, and on the check
+            # `selected` is the checkmark — keep it equal to the variable.
+            def sync_selected(*_):
+                try:
+                    container.set_selected(bool(var.get()))
+                except (TclError, ValueError):
+                    pass
+
+            trace_id = var.trace_add('write', sync_selected)
+
+            def on_destroy(event):
+                if event.widget is container:
+                    try:
+                        var.trace_remove('write', trace_id)
+                    except (TclError, ValueError):
+                        pass
+
+            container.bind('<Destroy>', on_destroy, add='+')
+            sync_selected()
+            if disabled:
+                container.set_disabled(True)
+            cb._variable = var  # Store reference to prevent garbage collection
+            self._register_item(key, container)
+            return cb
 
         cb = CheckToggle(
             self._frame,
@@ -1279,6 +1337,7 @@ class _NativeContextMenu(CustomConfigMixin):
             disabled: bool = False,
             key: str = None,
             variable: BooleanVar = None,
+            shortcut: str = None,
     ) -> str:
         key = key or self._generate_key()
         if key in self._item_specs:
@@ -1297,16 +1356,22 @@ class _NativeContextMenu(CustomConfigMixin):
             if command:
                 command()
 
-        self._menu.add_checkbutton(
-            label=self._resolve_label(text), variable=var, command=on_toggle,
-            state='disabled' if disabled else 'normal',
-        )
+        opts: dict[str, Any] = {
+            'label': self._resolve_label(text), 'variable': var,
+            'command': on_toggle,
+            'state': 'disabled' if disabled else 'normal',
+        }
+        accelerator = self._resolve_shortcut(shortcut)
+        if accelerator:
+            opts['accelerator'] = accelerator
+        self._menu.add_checkbutton(**opts)
         self._item_specs[key] = {
             'type': 'checkbutton',
             'text': text,
             'value': value,
             'command': command,
             'disabled': disabled,
+            'shortcut': shortcut,
         }
         self._item_order.append(key)
         return key
@@ -1537,10 +1602,14 @@ class _NativeContextMenu(CustomConfigMixin):
                     if _cmd:
                         _cmd()
 
-                self._menu.add_checkbutton(
-                    label=label, variable=var, command=on_toggle,
-                    state='disabled' if spec.get('disabled') else 'normal',
-                )
+                check_opts: dict[str, Any] = {
+                    'label': label, 'variable': var, 'command': on_toggle,
+                    'state': 'disabled' if spec.get('disabled') else 'normal',
+                }
+                accelerator = self._resolve_shortcut(spec.get('shortcut'))
+                if accelerator:
+                    check_opts['accelerator'] = accelerator
+                self._menu.add_checkbutton(**check_opts)
             elif type_ == 'radiobutton':
                 var = spec.get('variable') or self._var_refs.get(key)
                 value = spec.get('value')
