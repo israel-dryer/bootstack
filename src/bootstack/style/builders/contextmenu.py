@@ -60,6 +60,8 @@ def build_context_check_toolbutton_style(b: StyleBuilderTtk, ttk_style: str, acc
             ('focus !disabled', active),
             ('pressed !disabled', pressed),
             ('active !disabled', active),
+            # Set by a shortcut row's composite when the pointer is on the label.
+            ('hover !disabled', active),
             ('', surface)
         ]
     )

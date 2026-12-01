@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from bootstack._runtime.shortcuts import get_shortcuts
+from bootstack._runtime.shortcuts import get_shortcuts, tk_aqua_accelerator
 from bootstack.widgets._impl.composites.menu import MenuModel
 from bootstack.widgets._impl.composites.menu.render_native import NativeMenuBar
 
@@ -113,6 +113,20 @@ def test_check_item_shortcut_flips_its_entry(app):
         assert _check_entry_state(root)[1] is True
     finally:
         model.unbind_shortcuts()
+        bar.destroy()
+
+
+def test_check_item_has_its_accelerator(app):
+    root = app._tk_root
+    model = MenuModel()
+    with model.add_menu("View") as view:
+        view.add_check("Wrap", shortcut="Mod+W")
+    bar = NativeMenuBar(root, model)
+    try:
+        submenu = root.nametowidget(_menubar_widget(root).entrycget(0, "menu"))
+        assert submenu.type(0) == "checkbutton"
+        assert submenu.entrycget(0, "accelerator") == tk_aqua_accelerator("Mod+W")
+    finally:
         bar.destroy()
 
 

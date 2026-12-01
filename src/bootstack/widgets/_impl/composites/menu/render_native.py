@@ -84,12 +84,16 @@ class NativeMenuBar:
 
         if item.type == "check":
             var = item._check_var()
-            submenu.add_checkbutton(
-                label=_translate(item.text),
-                variable=var,
-                command=item.on_click,
-                state="disabled" if item.disabled else "normal",
-            )
+            check_opts: dict[str, Any] = {
+                "label": _translate(item.text),
+                "variable": var,
+                "command": item.on_click,
+                "state": "disabled" if item.disabled else "normal",
+            }
+            check_acc = tk_aqua_accelerator(item.shortcut)
+            if check_acc:
+                check_opts["accelerator"] = check_acc
+            submenu.add_checkbutton(**check_opts)
             return
 
         if item.type == "radio":

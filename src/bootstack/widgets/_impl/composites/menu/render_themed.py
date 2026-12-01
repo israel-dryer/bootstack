@@ -33,6 +33,9 @@ def menu_item_to_context_item(
         return ContextMenuItem("separator", key=item.key)
 
     if item.type == "check":
+        check_kwargs: dict[str, Any] = {}
+        if item.shortcut:
+            check_kwargs["shortcut"] = item.shortcut
         return ContextMenuItem(
             "checkbutton",
             text=item.text,
@@ -40,6 +43,7 @@ def menu_item_to_context_item(
             command=item.on_click,
             disabled=item.disabled,
             key=item.key,
+            **check_kwargs,
         )
 
     if item.type == "radio":

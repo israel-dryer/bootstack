@@ -8,9 +8,10 @@ from __future__ import annotations
 
 import pytest
 
-from bootstack._runtime.shortcuts import get_shortcuts
+from bootstack._runtime.shortcuts import format_shortcut, get_shortcuts
 from bootstack.widgets._impl.composites.menu import MenuModel
 from bootstack.widgets._impl.composites.menu.render_themed import ThemedMenuBar
+from bootstack.widgets._impl.primitives import Label
 
 pytestmark = pytest.mark.gui
 
@@ -107,13 +108,46 @@ def test_check_item_shortcut_flips_its_row(app):
     bar = ThemedMenuBar(app._tk_root, model)
     model.bind_shortcuts()
     try:
-        row_var = bar._triggers[0]._context_menu.item(0)._variable
+        row_var = bar._triggers[0]._context_menu.item(0)._button._variable
         assert row_var.get() is False
         get_shortcuts().get(model._registered_keys[0]).command()
         assert ran == ["wrap"]
         assert row_var.get() is True
     finally:
         model.unbind_shortcuts()
+        bar.destroy()
+
+
+def _shortcut_row(app, checked: bool):
+    if app._tk_root.tk.call("tk", "windowingsystem") == "aqua":
+        pytest.skip("menu rows are native entries on aqua, not themed widgets")
+    model = MenuModel()
+    with model.add_menu("View") as view:
+        view.add_check("Wrap", shortcut="Mod+W", checked=checked)
+    bar = ThemedMenuBar(app._tk_root, model)
+    return bar, bar._triggers[0]._context_menu.item(0)
+
+
+def test_check_item_shows_its_shortcut(app):
+    bar, row = _shortcut_row(app, checked=False)
+    try:
+        texts = [c.cget("text") for c in row.winfo_children() if isinstance(c, Label)]
+        assert texts == [format_shortcut("Mod+W")]
+    finally:
+        bar.destroy()
+
+
+def test_check_item_with_shortcut_keeps_its_checkmark_on_hover(app):
+    # The row shares hover state across its children; that must not clear the check.
+    bar, row = _shortcut_row(app, checked=True)
+    try:
+        check = row._button
+        assert check.instate(["selected"])
+        label = next(c for c in row.winfo_children() if isinstance(c, Label))
+        label.event_generate("<Enter>")
+        assert row.instate(["hover"])  # the hover reached the row
+        assert check.instate(["selected"])
+    finally:
         bar.destroy()
 
 
