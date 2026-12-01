@@ -46,6 +46,8 @@ ISOLATED = [
     "tests/widgets/public/test_capture.py",
     # Needs a mapped root that holds the foreground, so another process can take it away.
     "tests/widgets/public/test_popup_app_focus_loss.py",
+    # Centering runs in the App's own mainloop, so it needs a root of its own.
+    "tests/widgets/public/test_app_size_centered.py",
     # ⚠ Everything below sits DIRECTLY under tests/widgets/, which `testpaths`
     # does not list — so until #380 these 12 files (25 tests) were collected by
     # NOTHING. Not by `pytest`, not by this runner, not by CI, which did not

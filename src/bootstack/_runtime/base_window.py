@@ -16,6 +16,7 @@ The BaseWindow mixin provides:
 from __future__ import annotations
 
 import os
+import re
 import sys
 import tkinter
 import warnings
@@ -48,6 +49,37 @@ def on_visibility_alpha(event: tkinter.Event) -> None:
             # raises nothing either, which is how this stayed unnoticed (#398).
             widget.unbind("<Visibility>", widget.alpha_bind)
             widget.alpha_bind = None
+
+
+_FIRST_MAP_TAG = "BsWindowFirstMap"
+
+
+def _on_first_map(event: tkinter.Event) -> None:
+    """Mark a window as shown once, and stop listening for it."""
+    window = event.widget
+    if isinstance(window, str):
+        return
+    window._bs_never_mapped = False
+    try:
+        window.bindtags(tuple(t for t in window.bindtags() if t != _FIRST_MAP_TAG))
+    except tkinter.TclError:
+        pass
+
+
+def _track_first_map(window: tkinter.Misc) -> None:
+    """Flag a window as never shown until its first map.
+
+    Until then it does not report its real size, so positioning uses the size
+    set on it (see `WindowPositioning._window_size`). A shared bindtag rather
+    than a `bind` on the window, so an `unbind` of the window's own `<Map>`
+    handlers cannot remove it.
+    """
+    window._bs_never_mapped = True
+    if "<Map>" not in window.bind_class(_FIRST_MAP_TAG):
+        window.bind_class(_FIRST_MAP_TAG, "<Map>", _on_first_map)
+    tags = window.bindtags()
+    if _FIRST_MAP_TAG not in tags:
+        window.bindtags((_FIRST_MAP_TAG,) + tuple(tags))
 
 
 class BaseWindow:
@@ -127,6 +159,7 @@ class BaseWindow:
         self._window_style = window_style
         # Hide window until we finish applying geometry/resizing to avoid flicker
         self.withdraw()
+        _track_first_map(self)
 
         # Store window system for platform-specific behavior
         if not hasattr(self, 'winsys'):
@@ -490,7 +523,16 @@ class BaseWindow:
         Returns:
             The current geometry string (getter) or the geometry after setting.
         """
-        return super().geometry(new_geometry)
+        result = super().geometry(new_geometry)
+        if new_geometry is not None:
+            # Remembered for positioning: an unmapped window does not report
+            # the size it was given (see WindowPositioning._window_size).
+            match = re.match(r'\s*=?(\d+)x(\d+)', new_geometry)
+            if match:
+                self._bs_set_size = (int(match.group(1)), int(match.group(2)))
+            elif not new_geometry.strip():
+                self._bs_set_size = None
+        return result
 
     def state(self, newstate: str | None = None) -> str:
         """Get or set the window manager state.
