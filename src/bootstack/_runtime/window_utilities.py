@@ -57,6 +57,37 @@ class WindowPositioning:
     _work_area_cache: dict[Tuple[int, int, int, int], Tuple[int, int, int, int]] = {}
 
     @staticmethod
+    def _window_size(
+        window: tkinter.Misc,
+        measured: Literal['larger', 'requested'] = 'larger',
+    ) -> Tuple[int, int]:
+        """Return the size to position a window by.
+
+        A window that has never been shown does not report its real size (one
+        platform reports a default size, another 1x1), so until its first map
+        the last explicit size set through `geometry()` is used, or else its
+        requested size, held within its minimum and maximum size. Any other
+        window is measured: `larger` takes the larger of its requested and
+        actual size, `requested` its requested size. A window hidden after
+        being shown keeps reporting its last real size.
+        """
+        if getattr(window, '_bs_never_mapped', False) and not window.winfo_ismapped():
+            size = getattr(window, '_bs_set_size', None)
+            width, height = size or (window.winfo_reqwidth(), window.winfo_reqheight())
+            try:
+                min_w, min_h = window.wm_minsize()
+                max_w, max_h = window.wm_maxsize()
+            except (AttributeError, tkinter.TclError):
+                return width, height
+            return min(max(width, min_w), max_w), min(max(height, min_h), max_h)
+        if measured == 'requested':
+            return window.winfo_reqwidth(), window.winfo_reqheight()
+        return (
+            max(window.winfo_reqwidth(), window.winfo_width()),
+            max(window.winfo_reqheight(), window.winfo_height()),
+        )
+
+    @staticmethod
     def get_work_area(
         root: Optional[tkinter.Misc],
         monitor_rect: Tuple[int, int, int, int],
@@ -184,8 +215,7 @@ class WindowPositioning:
         """
         window.update_idletasks()
 
-        w_width = max(window.winfo_reqwidth(), window.winfo_width())
-        w_height = max(window.winfo_reqheight(), window.winfo_height())
+        w_width, w_height = WindowPositioning._window_size(window)
 
         # Try to center on the monitor containing the mouse cursor
         cursor_x = window.winfo_pointerx()
@@ -238,8 +268,7 @@ class WindowPositioning:
         parent.update_idletasks()
 
         # Use requested size or actual size, whichever is larger
-        w_width = max(window.winfo_reqwidth(), window.winfo_width())
-        w_height = max(window.winfo_reqheight(), window.winfo_height())
+        w_width, w_height = WindowPositioning._window_size(window)
 
         # Get parent's screen position and size
         p_x = parent.winfo_rootx()
@@ -294,8 +323,7 @@ class WindowPositioning:
         """
         window.update_idletasks()
 
-        w_width = window.winfo_reqwidth()
-        w_height = window.winfo_reqheight()
+        w_width, w_height = WindowPositioning._window_size(window, measured='requested')
 
         # Use the monitor containing the proposed position when screeninfo is
         # available — on Windows, winfo_vroot* only covers the primary monitor,
@@ -584,8 +612,7 @@ class WindowPositioning:
         """
         window.update_idletasks()
 
-        w_width = max(window.winfo_reqwidth(), window.winfo_width())
-        w_height = max(window.winfo_reqheight(), window.winfo_height())
+        w_width, w_height = WindowPositioning._window_size(window)
 
         # Try to get the monitor at the proposed position
         monitor = WindowPositioning._get_monitor_at_point(x, y)
@@ -692,8 +719,7 @@ class WindowPositioning:
             )
 
         # Calculate window position based on window_point
-        w_width = max(window.winfo_reqwidth(), window.winfo_width())
-        w_height = max(window.winfo_reqheight(), window.winfo_height())
+        w_width, w_height = WindowPositioning._window_size(window)
 
         # Calculate offset based on window anchor point
         x_offset, y_offset = 0, 0
@@ -862,8 +888,7 @@ class WindowPositioning:
         )
 
         # Get window dimensions
-        w_width = max(window.winfo_reqwidth(), window.winfo_width())
-        w_height = max(window.winfo_reqheight(), window.winfo_height())
+        w_width, w_height = WindowPositioning._window_size(window)
 
         # Calculate offset based on window anchor point
         x_offset, y_offset = 0, 0
@@ -973,8 +998,7 @@ class WindowPositioning:
         trigger_width = trigger_widget.winfo_width()
 
         # Get window size
-        w_width = max(window.winfo_reqwidth(), window.winfo_width())
-        w_height = max(window.winfo_reqheight(), window.winfo_height())
+        w_width, w_height = WindowPositioning._window_size(window)
 
         # Get screen/monitor boundaries for the trigger widget's location
         monitor = WindowPositioning._get_monitor_at_point(trigger_x, trigger_y)
