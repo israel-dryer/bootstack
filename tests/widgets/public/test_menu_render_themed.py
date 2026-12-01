@@ -110,7 +110,7 @@ def test_check_item_shortcut_flips_its_row(app):
     try:
         row_var = bar._triggers[0]._context_menu.item(0)._button._variable
         assert row_var.get() is False
-        get_shortcuts().get(model._registered_keys[0]).command()
+        model._shortcut_commands[0][1]()
         assert ran == ["wrap"]
         assert row_var.get() is True
     finally:

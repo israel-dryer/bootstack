@@ -9,23 +9,23 @@ The model is pure data plus shortcut wiring:
 
 - **Display** — every item resolves its `shortcut` to a platform-appropriate
   accelerator string (`shortcut_display`) via the `Shortcuts` service.
-- **Binding** — `bind_shortcuts()` registers *pattern* shortcuts
-  (e.g. `'Mod+S'`) with the `Shortcuts` service and binds them to a window so
-  the keypress actually fires. *Registered keys* (e.g. `'save'`) are treated as
+- **Binding** — `bind_shortcuts()` binds *pattern* shortcuts (e.g. `'Mod+S'`)
+  directly on the menu's own window so the keypress actually fires, apart from
+  the `Shortcuts` service. *Registered keys* (e.g. `'save'`) are treated as
   display-only (their keypress is bound wherever they were registered). This is
   renderer-independent: `tk.Menu` accelerators never bind on their own, and the
   themed strip doesn't either.
 """
 from __future__ import annotations
 
-import itertools
 from dataclasses import dataclass, field
 from typing import Any, Callable, Literal
 
 from bootstack._runtime.shortcuts import (
+    Shortcut,
+    _resolve_window,
     classify_shortcut,
     format_shortcut,
-    get_shortcuts,
 )
 
 MenuItemType = Literal["action", "check", "radio", "separator"]
@@ -36,9 +36,6 @@ MenuItemType = Literal["action", "check", "radio", "separator"]
 - `'radio'` — one choice within a named group.
 - `'separator'` — a horizontal divider (carries no other fields).
 """
-
-# Process-wide counter so auto-registered pattern shortcuts get unique keys.
-_shortcut_seq = itertools.count()
 
 
 def _fire_unless_disabled(item: "MenuItem") -> Callable[[], Any]:
@@ -256,7 +253,9 @@ class MenuModel:
     def __init__(self) -> None:
         self.groups: list[MenuGroup] = []
         self._bound_window: Any = None
-        self._registered_keys: list[str] = []
+        self._bindings: list[tuple[Any, str, str]] = []
+        # (sequence, command) per pattern-shortcut item — what a keypress runs.
+        self._shortcut_commands: list[tuple[str, Callable[[], Any]]] = []
 
     # ----- building -----
 
@@ -357,50 +356,59 @@ class MenuModel:
     # ----- shortcuts -----
 
     def bind_shortcuts(self, window: Any = None) -> None:
-        """Register pattern shortcuts and bind them so keypresses fire.
+        """Bind the items' pattern shortcuts on the window so keypresses fire.
 
-        Idempotent: previously registered pattern shortcuts are released
-        first, then re-registered from the current model. Items whose
-        `shortcut` is a *registered key* or a *literal* are left alone (their
-        keypress is bound elsewhere, or the text is display-only). Items
-        without an `on_click` are skipped — there would be nothing to fire. A
-        disabled item's shortcut does nothing; `disabled` is read at keypress
-        time.
+        The keys are bound directly on this model's own window, never through
+        the `Shortcuts` service, so the author's `bind_to`/`unbind_from` neither
+        see nor change them.
+
+        Idempotent: previous bindings are released first, then rebuilt from the
+        current model. Items whose `shortcut` is a *registered key* or a
+        *literal* are left alone (their keypress is bound elsewhere, or the text
+        is display-only). Items without an `on_click` are skipped — there would
+        be nothing to fire. A disabled item's shortcut does nothing; `disabled`
+        is read at keypress time.
 
         Args:
             window: Window (App/Toplevel) to bind the shortcuts to. If omitted,
                 the last window passed to `bind_shortcuts` is reused, if any.
-                Shortcuts still register without a window; they bind once one
-                is known.
+                Without a window nothing is bound.
         """
         self.unbind_shortcuts()
         if window is not None:
             self._bound_window = window
 
-        shortcuts = get_shortcuts()
         for item in self.iter_items():
             if not item.shortcut or item.on_click is None:
                 continue
             if classify_shortcut(item.shortcut) != "pattern":
                 continue  # registered key or literal — bind handled elsewhere
-            reg_key = f"__menu_{next(_shortcut_seq)}"
-            shortcuts.register(reg_key, item.shortcut, _fire_unless_disabled(item))
-            self._registered_keys.append(reg_key)
+            fire = _fire_unless_disabled(item)
+            sequence = Shortcut(key="", pattern=item.shortcut, command=fire).binding
+            self._shortcut_commands.append((sequence, fire))
+            if self._bound_window is None:
+                continue
 
-        if self._bound_window is not None:
-            shortcuts.bind_to(self._bound_window)
+            def handler(_event: Any, fire: Callable[[], Any] = fire) -> str:
+                fire()
+                return "break"
+
+            target = _resolve_window(self._bound_window)
+            try:
+                funcid = target.bind(sequence, handler, add="+")
+            except Exception:
+                continue
+            self._bindings.append((target, sequence, funcid))
 
     def unbind_shortcuts(self) -> None:
-        """Release every pattern shortcut this model registered."""
-        if not self._registered_keys:
-            return
-        shortcuts = get_shortcuts()
-        for reg_key in self._registered_keys:
+        """Release every shortcut binding this model made."""
+        for target, sequence, funcid in self._bindings:
             try:
-                shortcuts.unregister(reg_key)
-            except KeyError:
+                target.unbind(sequence, funcid)
+            except Exception:
                 pass
-        self._registered_keys = []
+        self._bindings = []
+        self._shortcut_commands = []
 
     def __repr__(self) -> str:
         return f"MenuModel(groups={[g.text for g in self.groups]})"

@@ -428,7 +428,7 @@ class Toolbar(Frame):
                 pass
 
     def _on_destroy(self, event: Any) -> None:
-        """Cancel a pending menu-shortcut rebind when the toolbar is destroyed.
+        """Cancel a pending menu-shortcut rebind and release the menu's keys.
 
         `<Destroy>` propagates up from descendants, so act only for the bar itself.
         """
@@ -440,6 +440,8 @@ class Toolbar(Frame):
             except Exception:
                 pass
             self._menu_rebind_pending = None
+        if self._menu_model is not None:
+            self._menu_model.unbind_shortcuts()
 
     @property
     def menu_model(self) -> "MenuModel | None":

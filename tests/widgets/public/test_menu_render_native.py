@@ -108,7 +108,7 @@ def test_check_item_shortcut_flips_its_entry(app):
     model.bind_shortcuts()
     try:
         assert _check_entry_state(root)[1] is False
-        get_shortcuts().get(model._registered_keys[0]).command()
+        model._shortcut_commands[0][1]()
         assert ran == ["wrap"]
         assert _check_entry_state(root)[1] is True
     finally:
