@@ -144,7 +144,7 @@ def test_no_shortcut_means_no_display():
 
 # ----- shortcut binding -----
 
-def test_bind_registers_pattern_shortcuts():
+def test_bind_collects_pattern_shortcuts_apart_from_the_service():
     svc = get_shortcuts()
     model = MenuModel()
     f = model.add_menu("File")
@@ -152,8 +152,8 @@ def test_bind_registers_pattern_shortcuts():
     f.add_action("Save", shortcut="Mod+S", on_click=lambda: None)
 
     model.bind_shortcuts()
-    patterns = {s.pattern for s in svc.all().values()}
-    assert patterns == {"Mod+O", "Mod+S"}
+    assert len(model._shortcut_commands) == 2
+    assert svc.all() == {}  # the author's registry is untouched (#581)
 
 
 def test_disabled_item_shortcut_does_not_fire():
@@ -164,11 +164,11 @@ def test_disabled_item_shortcut_does_not_fire():
     f.add_action("Load", shortcut="Mod+L", disabled=True, on_click=lambda: ran.append("load"))
     f.add_action("Keep", shortcut="Mod+K", on_click=lambda: ran.append("keep"))
     model.bind_shortcuts()
-    fire = {s.pattern: s.command for s in get_shortcuts().all().values()}
+    (_, fire_load), (_, fire_keep) = model._shortcut_commands
 
-    fire["Mod+K"]()
+    fire_keep()
     assert ran == ["keep"]
-    fire["Mod+L"]()
+    fire_load()
     assert ran == ["keep"]
 
 
@@ -178,7 +178,7 @@ def test_bind_skips_items_without_on_click():
     f = model.add_menu("File")
     f.add_action("Open", shortcut="Mod+O")  # no on_click
     model.bind_shortcuts()
-    assert svc.all() == {}
+    assert model._shortcut_commands == []
 
 
 def test_bind_skips_registered_keys():
@@ -193,6 +193,7 @@ def test_bind_skips_registered_keys():
     model.bind_shortcuts()
 
     assert svc.all() == before  # nothing added
+    assert model._shortcut_commands == []
 
 
 def test_bind_skips_literal_shortcuts():
@@ -201,7 +202,7 @@ def test_bind_skips_literal_shortcuts():
     f = model.add_menu("File")
     f.add_action("Help", shortcut="press any key", on_click=lambda: None)
     model.bind_shortcuts()
-    assert svc.all() == {}
+    assert model._shortcut_commands == []
 
 
 def test_rebind_is_idempotent():
@@ -211,8 +212,8 @@ def test_rebind_is_idempotent():
     f.add_action("Open", shortcut="Mod+O", on_click=lambda: None)
 
     model.bind_shortcuts()
-    model.bind_shortcuts()  # should release then re-register, not duplicate
-    assert len(svc.all()) == 1
+    model.bind_shortcuts()  # should release then rebuild, not duplicate
+    assert len(model._shortcut_commands) == 1
 
 
 def test_unbind_releases_registered_shortcuts():
@@ -221,10 +222,10 @@ def test_unbind_releases_registered_shortcuts():
     f = model.add_menu("File")
     f.add_action("Open", shortcut="Mod+O", on_click=lambda: None)
     model.bind_shortcuts()
-    assert len(svc.all()) == 1
+    assert len(model._shortcut_commands) == 1
 
     model.unbind_shortcuts()
-    assert svc.all() == {}
+    assert model._shortcut_commands == []
 
 
 def test_clear_releases_shortcuts():
@@ -234,7 +235,7 @@ def test_clear_releases_shortcuts():
     f.add_action("Open", shortcut="Mod+O", on_click=lambda: None)
     model.bind_shortcuts()
     model.clear()
-    assert svc.all() == {}
+    assert model._shortcut_commands == []
     assert list(model) == []
 
 
