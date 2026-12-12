@@ -46,10 +46,12 @@ def _fire_unless_disabled(item: "MenuItem") -> Callable[[], Any]:
     on its row would.
     """
     def fire() -> Any:
-        if item.disabled or item.on_click is None:
+        if item.disabled:
             return None
         if item.type == "check":
             item._toggle()
+        if item.on_click is None:
+            return None
         return item.on_click()
     return fire
 
@@ -365,8 +367,8 @@ class MenuModel:
         Idempotent: previous bindings are released first, then rebuilt from the
         current model. Items whose `shortcut` is a *registered key* or a
         *literal* are left alone (their keypress is bound elsewhere, or the text
-        is display-only). Items without an `on_click` are skipped — there would
-        be nothing to fire. A disabled item's shortcut does nothing; `disabled`
+        is display-only). Items without an `on_click` are skipped, except a
+        `'check'` item, whose shortcut still toggles it. A disabled item's shortcut does nothing; `disabled`
         is read at keypress time.
 
         Args:
@@ -379,7 +381,9 @@ class MenuModel:
             self._bound_window = window
 
         for item in self.iter_items():
-            if not item.shortcut or item.on_click is None:
+            if not item.shortcut:
+                continue
+            if item.on_click is None and item.type != "check":
                 continue
             if classify_shortcut(item.shortcut) != "pattern":
                 continue  # registered key or literal — bind handled elsewhere

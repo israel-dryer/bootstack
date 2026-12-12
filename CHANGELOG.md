@@ -8,6 +8,12 @@ and from 0.1.0 onward the project adheres to
 
 <!-- release-notes-start -->
 
+## [Unreleased]
+
+### Fixed
+
+- **A check menu item's shortcut now works without an `on_click`.** Previously, a toolbar menu item added with `add_check(..., shortcut=...)` and no `on_click` showed its shortcut, but pressing the key did nothing, so `item.checked` stayed unchanged; only a click toggled it. The shortcut now toggles the item as a click does. A disabled item's shortcut still does nothing. ([#589](https://github.com/israel-dryer/bootstack/issues/589))
+
 ## [0.4.10] — Undecorated windows, window placement and menu shortcuts
 
 ### Fixed
