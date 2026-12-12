@@ -13,6 +13,7 @@ and from 0.1.0 onward the project adheres to
 ### Fixed
 
 - **A check menu item's shortcut now works without an `on_click`.** Previously, a toolbar menu item added with `add_check(..., shortcut=...)` and no `on_click` showed its shortcut, but pressing the key did nothing, so `item.checked` stayed unchanged; only a click toggled it. The shortcut now toggles the item as a click does. A disabled item's shortcut still does nothing. ([#589](https://github.com/israel-dryer/bootstack/issues/589))
+- **The arrow-key highlight now shows on menu rows that have a shortcut.** Previously, moving through a toolbar menu or a `ContextMenu` with the Up/Down arrow keys on Windows or Linux showed no highlight on a row that displays a shortcut, so you could not see which row Enter would run; hovering the row with the mouse highlighted it normally. Since 0.4.10 this also affected check items with a shortcut. Such rows now highlight like every other row. ([#590](https://github.com/israel-dryer/bootstack/issues/590))
 
 ## [0.4.10] — Undecorated windows, window placement and menu shortcuts
 
