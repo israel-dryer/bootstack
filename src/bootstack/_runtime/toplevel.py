@@ -197,6 +197,13 @@ class Toplevel(BaseWindow, WidgetCapabilitiesMixin, tkinter.Toplevel):
             center_on_screen=_effective_center_screen if _center_parent is None else False,
         )
 
+        # Kept so a window whose content is built after construction can be
+        # centered again once that content exists (see `_recenter`).
+        self._center_parent = _center_parent if position is None else None
+        self._center_screen = (
+            position is None and _center_parent is None and _effective_center_screen
+        )
+
         # Handle iconify
         if iconify:
             self.iconify()
@@ -219,6 +226,27 @@ class Toplevel(BaseWindow, WidgetCapabilitiesMixin, tkinter.Toplevel):
     # -------------------------------------------------------------------------
     # show() override — applies grab when modal
     # -------------------------------------------------------------------------
+
+    def _recenter(self) -> None:
+        """Center the window again as configured at construction, if it was.
+
+        Centering at construction measures the window before any content is
+        added to it; this measures it as it is now.
+        """
+        from bootstack._runtime.window_utilities import WindowPositioning
+
+        parent = getattr(self, "_center_parent", None)
+        try:
+            if parent is not None:
+                x, y = WindowPositioning.center_on_parent(self, parent)
+            elif getattr(self, "_center_screen", False):
+                x, y = WindowPositioning.center_on_screen(self)
+            else:
+                return
+        except tkinter.TclError:
+            return  # the parent was destroyed; keep the construction-time placement
+        x, y = WindowPositioning.ensure_on_screen(self, x, y)
+        self.geometry(f"+{x}+{y}")
 
     def show(self) -> None:
         """Show the window and apply modal grab if configured."""
