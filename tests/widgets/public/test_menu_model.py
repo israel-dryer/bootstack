@@ -181,6 +181,22 @@ def test_bind_skips_items_without_on_click():
     assert model._shortcut_commands == []
 
 
+def test_check_item_shortcut_toggles_without_on_click():
+    # Calls the registered command: the routine a keypress runs.
+    model = MenuModel()
+    f = model.add_menu("View")
+    wrap = f.add_check("Wrap", shortcut="Mod+W")
+    ruler = f.add_check("Ruler", shortcut="Mod+R", disabled=True)
+    model.bind_shortcuts()
+    assert len(model._shortcut_commands) == 2
+    (_, fire_wrap), (_, fire_ruler) = model._shortcut_commands
+
+    fire_wrap()
+    assert wrap.checked is True
+    fire_ruler()
+    assert ruler.checked is False
+
+
 def test_bind_skips_registered_keys():
     svc = get_shortcuts()
     svc.register("save", "Mod+S", lambda: None)

@@ -12,6 +12,8 @@ and from 0.1.0 onward the project adheres to
 
 ### Fixed
 
+- **A check menu item's shortcut now works without an `on_click`.** Previously, a toolbar menu item added with `add_check(..., shortcut=...)` and no `on_click` showed its shortcut, but pressing the key did nothing, so `item.checked` stayed unchanged; only a click toggled it. The shortcut now toggles the item as a click does. A disabled item's shortcut still does nothing. ([#589](https://github.com/israel-dryer/bootstack/issues/589))
+- **The arrow-key highlight now shows on menu rows that have a shortcut.** Previously, moving through a toolbar menu or a `ContextMenu` with the Up/Down arrow keys on Windows or Linux showed no highlight on a row that displays a shortcut, so you could not see which row Enter would run; hovering the row with the mouse highlighted it normally. Since 0.4.10 this also affected check items with a shortcut. Such rows now highlight like every other row. ([#590](https://github.com/israel-dryer/bootstack/issues/590))
 - **A `Window` sized by its content is now centered.** Previously a `Window(center_on_screen=True)` or `Window(center_on_parent=True)` created without `size=` was placed as if it were 200x200, because it was centered before the content in its `with` block existed; a 580x190 window opened 190 px right of center. It is now centered by its real size when first shown. A window shown with `show(anchor_to=...)` or given `position=` is placed as before, and showing a window again does not move it back to the center. ([#588](https://github.com/israel-dryer/bootstack/issues/588))
 
 ## [0.4.10] — Undecorated windows, window placement and menu shortcuts
