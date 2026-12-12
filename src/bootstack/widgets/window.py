@@ -139,6 +139,7 @@ class Window(WindowControlsMixin, ChromeHostMixin, FlexContainer):
         from bootstack._runtime.toplevel import Toplevel as _InternalToplevel
 
         self._parent = None
+        self._placed = False
         # overrideredirect has no effect on macOS — so the borderless treatment
         # (custom border + title bar) is Windows/Linux only.
         self._undecorated = undecorated and sys.platform != "darwin"
@@ -262,7 +263,10 @@ class Window(WindowControlsMixin, ChromeHostMixin, FlexContainer):
             `self` — allows chaining: `win = Window(...).show()`.
         """
         self._ensure_default_titlebar()
-        if anchor_to is not None:
+        if anchor_to is None:
+            self._center_on_first_show()
+        else:
+            self._placed = True
             from bootstack._runtime.window_utilities import WindowPositioning
 
             toplevel = self._tk_toplevel
@@ -287,7 +291,16 @@ class Window(WindowControlsMixin, ChromeHostMixin, FlexContainer):
             The value of `result` at the time the window was closed.
         """
         self._ensure_default_titlebar()
+        self._center_on_first_show()
         return self._tk_toplevel.block_until_closed()
+
+    def _center_on_first_show(self) -> None:
+        # Centering ran at construction, before the `with` body built the
+        # content; apply it again now, once only, so a later show() keeps
+        # wherever the window has been moved since.
+        if not self._placed:
+            self._placed = True
+            self._tk_toplevel._recenter()
 
     # ----- Properties -----
 

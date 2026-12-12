@@ -8,6 +8,12 @@ and from 0.1.0 onward the project adheres to
 
 <!-- release-notes-start -->
 
+## [Unreleased]
+
+### Fixed
+
+- **A `Window` sized by its content is now centered.** Previously a `Window(center_on_screen=True)` or `Window(center_on_parent=True)` created without `size=` was placed as if it were 200x200, because it was centered before the content in its `with` block existed; a 580x190 window opened 190 px right of center. It is now centered by its real size when first shown. A window shown with `show(anchor_to=...)` or given `position=` is placed as before, and showing a window again does not move it back to the center. ([#588](https://github.com/israel-dryer/bootstack/issues/588))
+
 ## [0.4.10] — Undecorated windows, window placement and menu shortcuts
 
 ### Fixed
