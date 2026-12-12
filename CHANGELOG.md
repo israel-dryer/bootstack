@@ -8,6 +8,12 @@ and from 0.1.0 onward the project adheres to
 
 <!-- release-notes-start -->
 
+## [Unreleased]
+
+### Fixed
+
+- **The arrow-key highlight now shows on menu rows that have a shortcut.** Previously, moving through a toolbar menu or a `ContextMenu` with the Up/Down arrow keys on Windows or Linux showed no highlight on a row that displays a shortcut, so you could not see which row Enter would run; hovering the row with the mouse highlighted it normally. Since 0.4.10 this also affected check items with a shortcut. Such rows now highlight like every other row. ([#590](https://github.com/israel-dryer/bootstack/issues/590))
+
 ## [0.4.10] — Undecorated windows, window placement and menu shortcuts
 
 ### Fixed

@@ -118,6 +118,32 @@ def test_check_item_shortcut_flips_its_row(app):
         bar.destroy()
 
 
+def test_arrow_key_highlight_reaches_rows_with_a_shortcut(app):
+    # Calls the routine the Down key runs.
+    if app._tk_root.tk.call("tk", "windowingsystem") == "aqua":
+        pytest.skip("menu rows are native entries on aqua, not themed widgets")
+    model = MenuModel()
+    with model.add_menu("View") as view:
+        view.add_action("Open", shortcut="Mod+O", on_click=lambda: None)
+        view.add_check("Wrap", shortcut="Mod+W")
+    bar = ThemedMenuBar(app._tk_root, model)
+    try:
+        menu = bar._triggers[0]._context_menu
+        rows = [menu.item(0), menu.item(1)]
+        # Each child of a shortcut row: the item widget and its shortcut label.
+        children = [r.winfo_children() for r in rows]
+        assert all(len(c) == 2 for c in children)
+        assert not any("focus" in w.state() for c in children for w in c)
+
+        menu._on_arrow_down(None)
+        assert all("focus" in w.state() for w in children[0])
+        menu._on_arrow_down(None)
+        assert not any("focus" in w.state() for w in children[0])
+        assert all("focus" in w.state() for w in children[1])
+    finally:
+        bar.destroy()
+
+
 def _shortcut_row(app, checked: bool):
     if app._tk_root.tk.call("tk", "windowingsystem") == "aqua":
         pytest.skip("menu rows are native entries on aqua, not themed widgets")

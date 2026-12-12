@@ -96,6 +96,18 @@ class _CommandItemFrame(CompositeFrame):
         return super().configure(cnf, **kwargs)
 
 
+def _set_highlight(item, on: bool) -> None:
+    """Show or clear the arrow-key highlight on a menu row.
+
+    A shortcut row is a composite whose children cover its background, so the
+    focus state must reach them too.
+    """
+    if isinstance(item, CompositeFrame):
+        item.set_focused(on)
+    else:
+        item.state(['focus' if on else '!focus'])
+
+
 class ContextMenuItem:
     """Data class for context menu items.
 
@@ -813,10 +825,10 @@ class _ToplevelContextMenu(CustomConfigMixin):
 
         # Remove highlight from old item
         if 0 <= self._highlighted_index < len(actionable):
-            actionable[self._highlighted_index].state(['!focus'])
+            _set_highlight(actionable[self._highlighted_index], False)
 
         # Add highlight to new item
-        actionable[new_index].state(['focus'])
+        _set_highlight(actionable[new_index], True)
         self._highlighted_index = new_index
 
     def hide(self) -> None:
@@ -836,7 +848,7 @@ class _ToplevelContextMenu(CustomConfigMixin):
         """Clear the highlight from the current item."""
         actionable = self._get_actionable_items()
         if 0 <= self._highlighted_index < len(actionable):
-            actionable[self._highlighted_index].state(['!focus'])
+            _set_highlight(actionable[self._highlighted_index], False)
         self._highlighted_index = -1
 
     def destroy(self) -> None:

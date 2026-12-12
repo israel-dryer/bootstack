@@ -127,6 +127,18 @@ class Composite:
         self._disabled = disabled
         self._update_states()
 
+    def set_focused(self, focused: bool):
+        """Set the focus state and propagate to all registered widgets.
+
+        For a highlight driven without real keyboard focus, such as arrow-key
+        navigation in a menu. A later focus-out on a registered widget clears it.
+
+        Args:
+            focused: True to show the focus state, False to clear it.
+        """
+        self._focused = focused
+        self._update_states()
+
     def _pointer_inside_bounds(self):
         rx, ry = self._event_target.winfo_rootx(), self._event_target.winfo_rooty()
         rw, rh = self._event_target.winfo_width(), self._event_target.winfo_height()
@@ -278,6 +290,17 @@ class CompositeFrame(Frame):
             Composite.set_disabled for more details.
         """
         return self._composite.set_disabled(disabled)
+
+    def set_focused(self, focused: bool):
+        """Set the focus state.
+
+        Args:
+            focused: True to show the focus state, False to clear it.
+
+        See Also:
+            Composite.set_focused for more details.
+        """
+        return self._composite.set_focused(focused)
 
     @property
     def selected(self):
