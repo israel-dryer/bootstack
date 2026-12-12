@@ -64,9 +64,9 @@ The `PLAN.md`/`REVIEW.md` session-boundary sequence is **retired**. A plan is wr
 
 ## Current state
 
-### ★ START HERE — next: the `0.4.x` patch-line fixes #588, #589 and #590
+### ★ START HERE — next: the macOS trip, then release `0.4.11`
 
-All three filed 2026-11-30 from the 0.4.10 review round; see the patch-line entry under Open work. #570, #579, #581 and #582 shipped in 0.4.10 but stay OPEN until verified on macOS — that trip is the other open thread.
+`0.4.11` is prepped (2026-12-11): #589, #590 and #588 merged (PRs #591, #592, #593), CI green at `9ebc6cdd`. Step 1 claims probed against `v0.4.10` (its `src/` equals each fix's base); the `WHEEL_FIX_MARKERS` row is `def _recenter` (#588), absent at `v0.4.10`. **Release waits on the macOS checks** (maintainer, 2026-12-11): `development/macos-check-0.4.11.md` covers the three fixes plus #570, #579, #581 and #582, still OPEN until seen on macOS. Then the notes review with the maintainer, then `RELEASE.md` Step 2. #588/#589/#590 are open — no closing keywords were used.
 
 **Released: `0.4.10` (2026-11-30)** — *Undecorated windows, window placement and menu shortcuts* (#560, #563, #564, #565, #567, #570, #572, #579, #581, #582), verified 11/11 by `development/verify_release.py 0.4.10`. History of every release is in the archive.
 
@@ -78,10 +78,10 @@ All three filed 2026-11-30 from the 0.4.10 review round; see the patch-line entr
 
 | | |
 |---|---|
-| `main` | `8a50fd58` (2026-11-30, `Release 0.4.10`), tagged `v0.4.10`. Verify with `git rev-parse origin/main` |
-| branches | `main` only on the remote (2026-11-30) |
-| next release | none queued; `[Unreleased]` empty |
-| CI | `ci.yml`: `headless`, `tests` (ubuntu + windows matrix), `tests-uv`, `docs`. **No macOS leg** (#452). All jobs green at `8a50fd58` (2026-11-30, `Release 0.4.10`) |
+| `main` | `9ebc6cdd` (2026-12-11, merge of PR #593), three fix merges past `v0.4.10` (`8a50fd58`). Verify with `git rev-parse origin/main` |
+| branches | `main` only on the remote (2026-12-11) |
+| next release | `0.4.11` (patch), `[Unreleased]` holds #589, #590, #588; waits on the macOS checks |
+| CI | `ci.yml`: `headless`, `tests` (ubuntu + windows matrix), `tests-uv`, `docs`. **No macOS leg** (#452). All jobs green at `9ebc6cdd` (2026-12-11) |
 | `tests-uv` | Windows, uv-managed Python — **a different Tk from every other leg**, which is the whole point. First real run 2026-09-16, green. ⚠ `--python-preference only-managed` is load-bearing: without it uv may resolve the `setup-python` interpreter and the leg goes green having re-tested Tk 8.6.15 |
 | suite, Windows | CI, windows-latest py3.13: **`1762 / 22`, 35 legs** — 2026-09-16 at `65523dbb`. Local `py -3.12`: `1867 / 23`, 40 legs — 2026-11-30 at `d31c42bb` (`v0.4.10` minus the release commits). ⚠ **The two populations differ by 25 and nobody has explained why** — do not read one as a regression against the other |
 | suite, macOS | `1699 / 33`, 33 legs — 2026-08-29 at the #467 merge; **stale**, pandas absent. Not comparable with Windows |
@@ -96,7 +96,7 @@ All three filed 2026-11-30 from the 0.4.10 review round; see the patch-line entr
 
 ### `0.4.x — Patch line` (fixes only)
 
-**Open (2026-11-30):** #588 (a content-sized `bs.Window(center_on_screen=True)`/`center_on_parent=True` centers as 200x200: `Window` centers in `_setup_window`, before its `with` body builds content, and `show()` never recenters; also at v0.4.9; fixed on `fix/588-window-center-content-size` — `Window` recenters once at first `show()`/`block_until_closed()` via `Toplevel._recenter`, in `[Unreleased]`) and #589 (a check item with a shortcut but no `on_click` is never bound — `bind_shortcuts` skips `on_click is None` and `_fire_unless_disabled` returns before `_toggle()`; also at v0.4.9; merged in #591, in `[Unreleased]`). **Shipped in 0.4.10, open until verified on macOS:** #570, #579, #581, #582 (Windows + WSL verified; the archive entry has the mechanisms). #590 (the arrow-key highlight is invisible on a menu row with a shortcut — `_update_highlight` sets `focus` on the `_CommandItemFrame` only, and its children cover it; command rows since before v0.4.9, check rows since #579; confirmed by eye on Windows; merged in #592 via `Composite.set_focused`, in `[Unreleased]`). Unfiled, found fixing #579: each themed menu rebuild leaks one trace on a check item's variable (with or without a shortcut); a click on a command row's shortcut label does nothing. Noted in the 0.4.10 review: `ensure_on_screen` falls back to `screeninfo`'s FIRST monitor rather than the primary; a destroyed toolbar's menus stay in the macOS native bar. Left out of #533: a `Label()` built with no text, then given text, then an icon still shows only the icon — unfiled. #422, #447 and #469 were closed as not planned; #469 is to be revisited only if the misdelivery becomes visible in a real app.
+**Open (2026-11-30):** #588 (a content-sized `bs.Window(center_on_screen=True)`/`center_on_parent=True` centers as 200x200: `Window` centers in `_setup_window`, before its `with` body builds content, and `show()` never recenters; also at v0.4.9; merged in #593 — `Window` recenters once at first `show()`/`block_until_closed()` via `Toplevel._recenter`, in `[Unreleased]`) and #589 (a check item with a shortcut but no `on_click` is never bound — `bind_shortcuts` skips `on_click is None` and `_fire_unless_disabled` returns before `_toggle()`; also at v0.4.9; merged in #591, in `[Unreleased]`). **Shipped in 0.4.10, open until verified on macOS:** #570, #579, #581, #582 (Windows + WSL verified; the archive entry has the mechanisms). #590 (the arrow-key highlight is invisible on a menu row with a shortcut — `_update_highlight` sets `focus` on the `_CommandItemFrame` only, and its children cover it; command rows since before v0.4.9, check rows since #579; confirmed by eye on Windows; merged in #592 via `Composite.set_focused`, in `[Unreleased]`). Unfiled, found fixing #579: each themed menu rebuild leaks one trace on a check item's variable (with or without a shortcut); a click on a command row's shortcut label does nothing. Noted in the 0.4.10 review: `ensure_on_screen` falls back to `screeninfo`'s FIRST monitor rather than the primary; a destroyed toolbar's menus stay in the macOS native bar. Left out of #533: a `Label()` built with no text, then given text, then an icon still shows only the icon — unfiled. #422, #447 and #469 were closed as not planned; #469 is to be revisited only if the misdelivery becomes visible in a real app.
 
 - **Not filed, found while fixing #207:** `bs.ContextMenu(tree)` never *opens* on a `Tree` row right-click (`TreeItem._on_right_click` breaks first; `Tree.set_context_menu()` is the supported path and works), and every `ContextMenu.add_item` raises a background `TclError: unknown color name ""` that Python never sees — a test asserting an empty `bgerror` around a menu build fails on it.
 
