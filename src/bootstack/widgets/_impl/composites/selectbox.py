@@ -5,6 +5,7 @@ from typing_extensions import Unpack
 from typing import Any
 
 from bootstack._core.localization import bind_locale_refresh
+from bootstack._runtime.popup_press import defer_while_pressed, track_popup_press
 from bootstack.events import ChangeEvent
 from bootstack.widgets._core.options import (
     cluster_records,
@@ -898,7 +899,12 @@ class SelectBox(Field):
             popup_state['key_bindings'].append(('<Up>', entry_up))
             popup_state['key_bindings'].append(('<Return>', entry_enter))
         else:
-            toplevel.bind("<FocusOut>", close_popup)
+            toplevel.bind(
+                "<FocusOut>",
+                lambda e: defer_while_pressed(toplevel, close_popup, toplevel.focus_force)
+                or close_popup(),
+            )
+        track_popup_press(toplevel)
 
         # Initial highlight state is applied after deiconify (see _show_selection_options)
 
@@ -997,7 +1003,12 @@ class SelectBox(Field):
             except (TclError, KeyError):  # destroyed; focus_get() raises KeyError for a Tcl-created window
                 pass
 
-        focusout_binding = self.entry_widget.bind('<FocusOut>', lambda e: self._root().after_idle(_hide_if_app_lost_focus), add="+")
+        def on_entry_focus_out(_event):
+            check = lambda: self._root().after_idle(_hide_if_app_lost_focus)
+            if not defer_while_pressed(toplevel, check, self.entry_widget.focus_force):
+                check()
+
+        focusout_binding = self.entry_widget.bind('<FocusOut>', on_entry_focus_out, add="+")
         popup_state['key_bindings'].append(('<FocusOut>', focusout_binding))
 
         # Setup click-outside detection

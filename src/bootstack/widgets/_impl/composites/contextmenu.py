@@ -12,6 +12,7 @@ from typing import Any, Callable, Literal
 from bootstack._runtime.window_utilities import AnchorPoint
 from bootstack.widgets.types import WidgetDensity
 
+from bootstack._runtime.popup_press import defer_while_pressed, track_popup_press
 from bootstack._runtime.shortcuts import get_shortcuts, format_shortcut
 from bootstack.style.style_builder_base import StyleBuilderBase
 from bootstack.widgets._impl.primitives import RadioToggle, CheckToggle, Frame, Label, Separator
@@ -245,7 +246,9 @@ class _ToplevelContextMenu(CustomConfigMixin):
 
     def _on_focus_out(self, _):
         root = self._toplevel._root()
-        root.after_idle(self._hide_if_app_lost_focus)
+        check = lambda: root.after_idle(self._hide_if_app_lost_focus)
+        if not defer_while_pressed(self._toplevel, check, self._toplevel.focus_force):
+            check()
 
     def _hide_if_app_lost_focus(self):
         try:
@@ -742,6 +745,8 @@ class _ToplevelContextMenu(CustomConfigMixin):
         self._toplevel.deiconify()
         self._toplevel.attributes('-topmost', True)
         self._toplevel.lift()
+        # At show, not construction: items are added after the menu is built.
+        track_popup_press(self._toplevel)
         self._toplevel.focus_force()
         _OPEN_MENUS.add(self)
 
