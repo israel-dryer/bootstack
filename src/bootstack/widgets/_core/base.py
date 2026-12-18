@@ -151,14 +151,14 @@ class PublicWidgetBase:
 
         A `Signal` is truthy and stringifies to its name, so passing one as
         `text=` silently renders something like `"SIG2"` instead of binding.
-        The supported path is `textsignal=` (two-way binding). Raise a clear
+        The supported path is `text_signal=` (two-way binding). Raise a clear
         `TypeError` rather than render the name.
         """
         from bootstack._core.signal_binding import is_signal
 
         if is_signal(text):
             raise TypeError(
-                "text= expects a string; pass a Signal via textsignal= to bind "
+                "text= expects a string; pass a Signal via text_signal= to bind "
                 "reactive text (text= would render the Signal's name)."
             )
 

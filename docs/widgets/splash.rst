@@ -108,7 +108,7 @@ There is no built-in status line — author your own and bind it to a
 
    status = bs.Signal("Starting…")
    with bs.Splash():
-       bs.Label(textsignal=status)
+       bs.Label(text_signal=status)
    status("Loading data…")    # update from your build code
 
 Events

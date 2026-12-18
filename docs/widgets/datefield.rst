@@ -120,7 +120,7 @@ initial value.
 
    # Derive a text signal for display
    date_text = date_sig.map(lambda d: d.strftime("%B %d, %Y") if d else "")
-   bs.Label(textsignal=date_text, accent="secondary")
+   bs.Label(text_signal=date_text, accent="secondary")
 
 Handling changes
 ~~~~~~~~~~~~~~~~
@@ -173,7 +173,7 @@ the error straight to a label and it keeps itself in sync:
 
 .. code-block:: python
 
-   bs.Label(textsignal=field.error, accent="danger")   # shows and clears itself
+   bs.Label(text_signal=field.error, accent="danger")   # shows and clears itself
 
 .. note::
 

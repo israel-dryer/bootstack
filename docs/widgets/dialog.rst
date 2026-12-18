@@ -103,7 +103,7 @@ completes as usual:
 
    def build():
        bs.Label("Project name")
-       bs.TextField(textsignal=name)
+       bs.TextField(text_signal=name)
 
    def save(dlg):
        if not name():

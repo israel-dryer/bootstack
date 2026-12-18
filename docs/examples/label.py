@@ -55,7 +55,7 @@ with bs.App(title="Label Demo", padding=20, gap=16) as app:
         count      = bs.Signal(0)
         count_text = bs.Signal("Count: 0")
         count.subscribe(lambda v: count_text.set(f"Count: {v}"))
-        bs.Label(textsignal=count_text, font="heading-md", accent="primary")
+        bs.Label(text_signal=count_text, font="heading-md", accent="primary")
         bs.Button("+1", accent="primary",
                   on_click=lambda: count.set(count() + 1))
 

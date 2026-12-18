@@ -4,6 +4,7 @@ import tkinter
 from contextlib import contextmanager
 from typing import overload, Any, Callable, Iterator, Literal, TYPE_CHECKING
 
+from bootstack._core.compat import renamed_kwarg
 from bootstack.widgets._impl.composites.textarea.codeeditor import CodeEditor as _InternalCodeEditor
 from bootstack.widgets._impl.composites.textarea.filter import EditFilter
 from bootstack.widgets._core.base import PublicWidgetBase
@@ -47,7 +48,7 @@ class CodeEditor(PublicWidgetBase):
 
     Args:
         value: Initial text content.
-        textsignal: Reactive `Signal[str]` bound to the editor content.
+        text_signal: Reactive `Signal[str]` bound to the editor content.
         language: Pygments lexer name for syntax highlighting (e.g. `'python'`,
             `'json'`, `'sql'`). Any Pygments lexer name works; unknown names
             fall back to plain text. `None` disables highlighting. See the full
@@ -89,7 +90,7 @@ class CodeEditor(PublicWidgetBase):
         self,
         value: str = "",
         *,
-        textsignal: "Signal[str] | None" = None,
+        text_signal: "Signal[str] | None" = None,
         language: str | None = None,
         theme: str = "auto",
         light_theme: str = "default",
@@ -112,6 +113,7 @@ class CodeEditor(PublicWidgetBase):
     ) -> None:
         validate_choice(scrollbars, ("both", "auto", "vertical", "none"), param="scrollbars", widget="CodeEditor")
         self._parent = self._resolve_parent(parent)
+        text_signal = renamed_kwarg(kwargs, "textsignal", "text_signal", text_signal, type(self).__name__)
         layout_kw = self._split_layout_kwargs(kwargs)
 
         tk_master = self._parent._child_master() if self._parent else None
@@ -135,8 +137,8 @@ class CodeEditor(PublicWidgetBase):
             "show_border": show_border,
             "accent": accent,
         }
-        if textsignal is not None:
-            internal_kwargs["textsignal"] = textsignal
+        if text_signal is not None:
+            internal_kwargs["textsignal"] = text_signal
         if extensions is not None:
             internal_kwargs["extensions"] = extensions
 

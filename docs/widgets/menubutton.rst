@@ -209,13 +209,13 @@ changes (for example, an "Actions" button that becomes "Apply").
    mb = bs.MenuButton("Actions")
    mb.text = "Apply"
 
-Bind a ``Signal[str]`` to ``textsignal=`` to drive the label reactively. The
+Bind a ``Signal[str]`` to ``text_signal=`` to drive the label reactively. The
 ``.text`` setter writes through a bound signal, so the two stay in sync.
 
 .. code-block:: python
 
    label = bs.Signal("Actions")
-   mb = bs.MenuButton(textsignal=label)
+   mb = bs.MenuButton(text_signal=label)
 
    label.set("Apply")   # updates the button
    mb.text = "Reset"    # flows back into the signal

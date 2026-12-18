@@ -76,7 +76,7 @@ def test_declared_forwarders_are_exactly_the_five(app):
 ])
 def test_textsignal_keeps_its_crafted_message(app, name, phrase):
     with pytest.raises(TypeError) as exc:
-        getattr(bs, name)(textsignal=Signal("x"))
+        getattr(bs, name)(text_signal=Signal("x"))
     msg = str(exc.value)
     assert phrase in msg, msg
     assert "got unexpected keyword argument" not in msg

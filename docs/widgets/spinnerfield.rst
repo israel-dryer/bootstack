@@ -18,7 +18,7 @@ Usage
 A spinner steps with the up/down buttons or the arrow keys, in one of two modes:
 pass ``options=`` to cycle a list of strings, or ``min_value`` / ``max_value`` /
 ``step`` for a numeric range — not both. ``field.value`` is the current string
-(text mode) or number (numeric mode), and ``textsignal=`` binds the displayed
+(text mode) or number (numeric mode), and ``text_signal=`` binds the displayed
 text. For free numeric entry without a fixed step reach for
 :doc:`NumberField <numberfield>`; for a long list, :doc:`Select <select>`.
 
@@ -124,7 +124,7 @@ States
 Reactive binding
 ~~~~~~~~~~~~~~~~
 
-Bind a ``Signal[str]`` with ``textsignal=``. The field and signal stay in
+Bind a ``Signal[str]`` with ``text_signal=``. The field and signal stay in
 sync automatically.
 
 .. code-block:: python
@@ -133,9 +133,9 @@ sync automatically.
    bs.SpinnerField(
        label="T-shirt size",
        options=["XS", "S", "M", "L", "XL", "XXL"],
-       textsignal=size,
+       text_signal=size,
    )
-   bs.Label(textsignal=size, accent="secondary")
+   bs.Label(text_signal=size, accent="secondary")
 
 Handling changes
 ~~~~~~~~~~~~~~~~
@@ -181,7 +181,7 @@ to surface it:
 
 .. code-block:: python
 
-   bs.Label(textsignal=field.error, accent="danger")   # shows and clears itself
+   bs.Label(text_signal=field.error, accent="danger")   # shows and clears itself
 
 .. note::
 
@@ -225,7 +225,7 @@ See also
 * :doc:`numberfield` — numeric-only input with stepper buttons
 * :doc:`select` — dropdown picker for longer lists
 * :doc:`Validation </reference/validation>` — the full rule set and form-level validity
-* :doc:`Signals </reference/signals>` — the reactive binding behind ``textsignal=``
+* :doc:`Signals </reference/signals>` — the reactive binding behind ``text_signal=``
 
 API
 ---

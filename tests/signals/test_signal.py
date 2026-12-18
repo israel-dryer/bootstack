@@ -253,6 +253,6 @@ def test_widget_binding_recognizes_signal(app):
     # If the signal were not recognized, the field would create a fresh empty
     # signal and seed itself with "" instead of the signal's value.
     s = bs.Signal("seed")
-    field = bs.TextField(textsignal=s)
+    field = bs.TextField(text_signal=s)
     app._tk_root.update_idletasks()
     assert field.value == "seed"

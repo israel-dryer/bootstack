@@ -91,12 +91,12 @@ When the same value needs to drive multiple widgets, use a ``Signal``:
    with bs.App(title="Signals", padding=20, gap=12) as app:
        name = bs.Signal("World")
        bs.Label("Live preview:", font="caption", accent="secondary")
-       bs.Label(textsignal=name, font="heading-md", accent="primary")
-       bs.TextField(placeholder="Type a name…", textsignal=name)
+       bs.Label(text_signal=name, font="heading-md", accent="primary")
+       bs.TextField(placeholder="Type a name…", text_signal=name)
 
    app.run()
 
-``Signal`` holds a value. Any widget bound with ``textsignal=`` updates
+``Signal`` holds a value. Any widget bound with ``text_signal=`` updates
 automatically when the signal changes — no manual callbacks needed.
 
 Next steps

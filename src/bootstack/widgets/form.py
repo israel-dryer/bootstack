@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Callable, Mapping, Sequence, overload
 
+from bootstack._core.compat import warn_deprecated
 from bootstack.constants import DEFAULT_MIN_COL_WIDTH
 from bootstack.widgets._impl.composites.form import Form as _InternalForm
 from bootstack.widgets._impl.composites.form import (
@@ -199,9 +200,14 @@ class Form(PublicWidgetBase):
         """Return the Signal for the named field value."""
         return self._internal.field_signal(key)
 
-    def field_textsignal(self, key: str) -> Any:
+    def field_text_signal(self, key: str) -> Any:
         """Return the text Signal for the named field."""
         return self._internal.field_textsignal(key)
+
+    def field_textsignal(self, key: str) -> Any:
+        """Deprecated name of `field_text_signal()`; removed in 1.0."""
+        warn_deprecated("Form.field_textsignal()", "Form.field_text_signal()")
+        return self.field_text_signal(key)
 
     # ----- Events -----
 

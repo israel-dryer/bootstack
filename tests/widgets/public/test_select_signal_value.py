@@ -255,7 +255,7 @@ def test_textsignal_is_rejected_and_names_the_replacement(app):
     old spelling from failing silently. Mirrors `TimeField`.
     """
     with pytest.raises(TypeError, match="signal="):
-        bs.Select(options=list(DECOUPLED), textsignal=bs.Signal("Two"))
+        bs.Select(options=list(DECOUPLED), text_signal=bs.Signal("Two"))
 
 
 def test_destroying_the_field_releases_the_signal_subscription(app):

@@ -102,6 +102,10 @@ The `PLAN.md`/`REVIEW.md` session-boundary sequence is **retired**. A plan is wr
 
 - **Not filed, found while fixing #207:** `bs.ContextMenu(tree)` never *opens* on a `Tree` row right-click (`TreeItem._on_right_click` breaks first; `Tree.set_context_menu()` is the supported path and works), and every `ContextMenu.add_item` raises a background `TclError: unknown color name ""` that Python never sees — a test asserting an empty `bgerror` around a menu build fails on it.
 
+### `0.5.0` — next release (maintainer, 2026-12-18): #597 + the `text_signal` rename, with the 0.4.11 fixes
+
+- **#597 + rename — on `feat/597-text-signal`.** `Checkbox`/`Switch`/`ToggleButton` take `text_signal=` and expose a live `label` (`ToggleButton.text`). `textsignal=` → `text_signal=` on the 9 constructors + `StatusBar.add_text`; `Form.field_textsignal()` → `field_text_signal()`. Old names warn via `_core/compat.py` (ported from ttkbootstrap's `style/_compat.py`; `skip_file_prefixes` points the warning at the user's line; both names → `TypeError`; `RENAMED` + a test that fails once `pyproject` reaches 1.0). Internal `_impl` keeps `textsignal`. The boolean controls never took `textsignal=`, so they get no alias. ⚠ The milestones below must be renumbered one minor up when 0.5.0 is cut.
+
 ### `0.5.0 — Strictness and value types` — breaks batched into ONE migration
 
 - **#383** — presentation kwargs that degrade silently (`density`, `Tabs.orient`, `Slider.orient`, `Gauge.variant`) and args that leak a raw `TclError`/`AttributeError` (`Button.icon_position`, `Label.justify`, `Scrollbar.variant`, `Expander.icon_position`, `ProgressBar.mode`). **Sweep by argument name, not by widget.** Folds in `Slider.value = None` leaking `TypeError` (reachable via `form.set`) and `show_grid=True` accepted on `Row`. Unknown *names* already raise (#472); what is left is bad *values* — and `App`/`AppShell`/`Workbench`/`Window` still report unknown names as `Tk.__init__` or a bare `TclError`, never the widget.
@@ -289,7 +293,7 @@ Files are **CRLF** (`core.autocrlf=true`, `.gitattributes` `eol=crlf`). **`git d
 - ⚠ **`emit()` and `on()` do not always hit the same target** — `emit()` uses `_event_target()` only for `<<Virtual>>` sequences; native-mapped names fire on `_internal`.
 - Dialogs live in `bootstack.dialogs` (impl in `dialogs/_impl/`); `bootstack.dialogs.FormDialog` is a public wrapper — the impl is `._internal`.
 - **`App`/`AppShell` config is flat kwargs** — no `settings=`/`AppSettings`. Symmetric `app.*` properties; `app.on_theme_change`, `app.on_locale_change`; `bs.App.from_store(store)`.
-- `bs.Signal()` is safe at module level (the Tk var is created lazily). `textsignal=` for text-bearing widgets, `signal=` for the rest; never expose `textvariable=`/`variable=`.
+- `bs.Signal()` is safe at module level (the Tk var is created lazily). `text_signal=` for text-bearing widgets (`textsignal=` is a deprecated alias until 1.0, via `_core/compat.py`), `signal=` for the rest; never expose `textvariable=`/`variable=`.
 - ⚠ Do not re-propose per-type empties (`empty(int) = 0`) for `Signal(allow_empty=True)` — `''` is a real `str` member, not a repurposed value. And a checkbox's indeterminate state is a widget state, not a variable value (the toolkit has no tristate variable) — #483 was documentation.
 - `TTKWrapperBase.__init__` overwrites `self._accent` — store it before `super().__init__()`, reassign after.
 - **Theme:** `<<BsThemeChanged>>` fires after the full rebuild (use it); ttk `<<ThemeChanged>>` fires ~1400× per rebuild — never bind it on the root. An imperatively painted widget defines `_bs_apply_theme(self)`; a hide/show container calls the stale-only walk on show. See `docs/_dev/theme-repaint-architecture.md`.
@@ -341,7 +345,7 @@ shell.run()
 # Workbench: shell.add_workspace(key, text=, icon=) -> ws.page_nav() -> nav.add_page(...)
 
 sig = bs.Signal("World")
-bs.TextField(textsignal=sig)                       # two-way
+bs.TextField(text_signal=sig)                      # two-way
 sub = widget.on_change(handler)                    # -> Subscription
 widget.on_change().debounce(300).listen(handler)   # -> Stream
 

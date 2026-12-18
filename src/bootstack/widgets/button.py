@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, TYPE_CHECKING, overload
 
+from bootstack._core.compat import renamed_kwarg
 from bootstack.widgets._impl.primitives.button import Button as _InternalButton
 from bootstack.widgets._core.base import PublicWidgetBase
 from bootstack.widgets._core.events import register_widget_events
@@ -39,7 +40,7 @@ class Button(IconProperty, ImageProperty, PublicWidgetBase):
             accepts a `get_icon` result.
         width: Button width in character units. Useful for making a row of
             buttons uniform width (e.g. `width=10`).
-        textsignal: Reactive `Signal[str]` bound to the button text. Updates
+        text_signal: Reactive `Signal[str]` bound to the button text. Updates
             automatically when the signal changes.
         surface: The background the button is placed on — `'content'`, `'card'`,
             `'card_raised'`, `'chrome'`, or `'overlay'`. Set it so a
@@ -72,7 +73,7 @@ class Button(IconProperty, ImageProperty, PublicWidgetBase):
         icon_position: IconPosition = "left",
         image: Any = None,
         width: int | None = None,
-        textsignal: "Signal[str] | None" = None,
+        text_signal: "Signal[str] | None" = None,
         surface: SurfaceToken | str | None = None,
         density: WidgetDensity | None = None,
         disabled: bool = False,
@@ -82,6 +83,7 @@ class Button(IconProperty, ImageProperty, PublicWidgetBase):
     ) -> None:
         self._reject_signal_text(text)
         self._parent = self._resolve_parent(parent)
+        text_signal = renamed_kwarg(kwargs, "textsignal", "text_signal", text_signal, type(self).__name__)
         layout_kw = self._split_layout_kwargs(kwargs)
         tk_master = self._parent._child_master() if self._parent else None
 
@@ -116,8 +118,8 @@ class Button(IconProperty, ImageProperty, PublicWidgetBase):
                 internal_kwargs["image"] = image
         if width is not None:
             internal_kwargs["width"] = width
-        if textsignal is not None:
-            internal_kwargs["textsignal"] = textsignal
+        if text_signal is not None:
+            internal_kwargs["textsignal"] = text_signal
         if surface is not None:
             internal_kwargs["surface"] = surface
         if density is not None:

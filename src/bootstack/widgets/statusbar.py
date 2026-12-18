@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Literal
 
+from bootstack._core.compat import renamed_kwarg
 from bootstack.widgets._impl.composites.toolbar import Toolbar as _InternalToolbar
 from bootstack.widgets._core.base import PublicWidgetBase
 from bootstack.widgets.types import SurfaceToken, WidgetDensity
@@ -154,30 +155,36 @@ class StatusBar(PublicWidgetBase):
         self,
         text: str = "",
         *,
-        textsignal: "Signal | None" = None,
+        text_signal: "Signal | None" = None,
         side: Literal["left", "right"] = "left",
         icon: str | None = None,
         font: str | None = None,
+        **kwargs: Any,
     ) -> None:
         """Add a text (and optional icon) segment to a cluster.
 
-        Pass `textsignal` to make the segment **reactive** — a `Signal` whose
+        Pass `text_signal` to make the segment **reactive** — a `Signal` whose
         value drives the text and updates it live as the signal changes (e.g. a
         running count or sync state). `text` seeds a static segment instead.
 
         Args:
-            text: The static label text (ignored when `textsignal` is given).
-            textsignal: A reactive `Signal[str]` bound to the segment's text.
+            text: The static label text (ignored when `text_signal` is given).
+            text_signal: A reactive `Signal[str]` bound to the segment's text.
             side: `'left'` (default) or `'right'` (after the spacer).
             icon: Optional icon name displayed beside the text.
             font: Optional font token, e.g. `'caption'`.
         """
+        text_signal = renamed_kwarg(kwargs, "textsignal", "text_signal", text_signal, "StatusBar.add_text")
+        if kwargs:
+            raise TypeError(
+                f"StatusBar.add_text() got unexpected keyword argument(s): {', '.join(sorted(kwargs))}"
+            )
         if side == "right":
             self._ensure_right()
-        kwargs: dict[str, Any] = {"icon": icon, "font": font}
-        if textsignal is not None:
-            kwargs["textsignal"] = textsignal
-        self._internal.add_label(text, **kwargs)
+        label_kwargs: dict[str, Any] = {"icon": icon, "font": font}
+        if text_signal is not None:
+            label_kwargs["textsignal"] = text_signal
+        self._internal.add_label(text, **label_kwargs)
         self._show()
 
     def add_spacer(self) -> None:

@@ -185,7 +185,7 @@ the error straight to a label and it keeps itself in sync:
 
 .. code-block:: python
 
-   bs.Label(textsignal=field.error, accent="danger")   # shows and clears itself
+   bs.Label(text_signal=field.error, accent="danger")   # shows and clears itself
 
 .. note::
 

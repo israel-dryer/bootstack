@@ -18,7 +18,7 @@ Usage
 A field keeps three things distinct: the ``label`` beside it, the ``value`` you
 read and write in code, and the display ``text`` the user sees. Read the current
 input with ``field.value``, or bind a :doc:`Signal </reference/signals>` with
-``textsignal=`` to keep a variable and the field in lockstep. Input events fire in
+``text_signal=`` to keep a variable and the field in lockstep. Input events fire in
 two beats — ``on_input`` on every keystroke, ``on_change`` once the value is
 committed (on blur or Enter) — so you choose live feedback or settled value per
 handler.
@@ -103,15 +103,15 @@ States
 Reactive binding
 ~~~~~~~~~~~~~~~~
 
-Bind a ``Signal[str]`` with ``textsignal=``. The field and signal stay in
+Bind a ``Signal[str]`` with ``text_signal=``. The field and signal stay in
 sync automatically — typing updates the signal, setting the signal updates
 the field.
 
 .. code-block:: python
 
    name = bs.Signal("World")
-   bs.TextField(label="Name", textsignal=name)
-   bs.Label(textsignal=name, accent="secondary")   # updates as you type
+   bs.TextField(label="Name", text_signal=name)
+   bs.Label(text_signal=name, accent="secondary")   # updates as you type
 
 Live input events
 ~~~~~~~~~~~~~~~~~
@@ -188,7 +188,7 @@ button off ``field.valid``:
 
 .. code-block:: python
 
-   bs.Label(textsignal=field.error, accent="danger")   # shows and clears itself
+   bs.Label(text_signal=field.error, accent="danger")   # shows and clears itself
 
 .. note::
 
@@ -212,7 +212,7 @@ See also
 - :doc:`/widgets/passwordfield` — a text field with a built-in mask and reveal toggle.
 - :doc:`/widgets/numberfield`, :doc:`/widgets/datefield` — typed siblings for numeric
   and date input.
-- :doc:`Signals </reference/signals>` — the reactive binding behind ``textsignal=``.
+- :doc:`Signals </reference/signals>` — the reactive binding behind ``text_signal=``.
 
 API
 ---

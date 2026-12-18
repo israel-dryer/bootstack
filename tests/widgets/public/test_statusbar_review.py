@@ -45,7 +45,7 @@ def test_textsignal_segment_updates_live(app):
 
     sb = bs.StatusBar()
     sig = bs.Signal("0 issues")
-    sb.add_text(textsignal=sig, icon="exclamation-triangle")
+    sb.add_text(text_signal=sig, icon="exclamation-triangle")
     app._tk_root.update_idletasks()
     label = sb._internal.content.winfo_children()[-1]
     assert label.cget("text") == "0 issues"

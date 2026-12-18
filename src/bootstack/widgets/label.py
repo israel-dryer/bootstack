@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import overload, Any, Callable, Literal, TYPE_CHECKING
 
+from bootstack._core.compat import renamed_kwarg
 from bootstack.widgets._impl.primitives.label import Label as _InternalLabel
 from bootstack.widgets._impl.primitives.badge import Badge as _InternalBadge
 from bootstack.widgets._core.base import PublicWidgetBase
@@ -26,12 +27,12 @@ class Label(IconProperty, ImageProperty, PublicWidgetBase):
 
     Args:
         text: Text to display.
-        textsignal: Reactive `Signal` bound to the display text. Updates
+        text_signal: Reactive `Signal` bound to the display text. Updates
             automatically when the signal changes. Combine with
             `value_format=` to format numeric or date values.
-        value_format: Format applied to the `textsignal` value before display —
+        value_format: Format applied to the `text_signal` value before display —
             a named preset (e.g. `'decimal'`, `'currency'`, `'shortDate'`) or a
-            custom pattern (e.g. `'#,##0'`). Requires `textsignal=` and
+            custom pattern (e.g. `'#,##0'`). Requires `text_signal=` and
             localization enabled. See :ref:`format specs <value-formats>`.
         image: An `Image` handle (from `bootstack.images`) to display, for custom
             artwork rather than a Bootstrap Icon name. Also accepts a `get_icon`
@@ -68,7 +69,7 @@ class Label(IconProperty, ImageProperty, PublicWidgetBase):
         self,
         text: str = "",
         *,
-        textsignal: "Signal | None" = None,
+        text_signal: "Signal | None" = None,
         value_format: str | None = None,
         image: Any = None,
         icon: str | IconSpec | None = None,
@@ -92,14 +93,15 @@ class Label(IconProperty, ImageProperty, PublicWidgetBase):
         variant = kwargs.pop("variant", None)
         self._reject_signal_text(text)
         self._parent = self._resolve_parent(parent)
+        text_signal = renamed_kwarg(kwargs, "textsignal", "text_signal", text_signal, type(self).__name__)
         layout_kw = self._split_layout_kwargs(kwargs)
         tk_master = self._parent._child_master() if self._parent else None
 
         internal_kwargs: dict[str, Any] = {}
         if text:
             internal_kwargs["text"] = text
-        if textsignal is not None:
-            internal_kwargs["textsignal"] = textsignal
+        if text_signal is not None:
+            internal_kwargs["textsignal"] = text_signal
         if value_format is not None:
             internal_kwargs["value_format"] = value_format
         deferred_image = None
@@ -112,7 +114,7 @@ class Label(IconProperty, ImageProperty, PublicWidgetBase):
                 internal_kwargs["image"] = image
         if icon is not None:
             internal_kwargs["icon"] = icon
-        has_text = bool(text) or textsignal is not None
+        has_text = bool(text) or text_signal is not None
         has_graphic = icon is not None or image is not None
         if icon_only or (has_graphic and not has_text):
             internal_kwargs["icon_only"] = True

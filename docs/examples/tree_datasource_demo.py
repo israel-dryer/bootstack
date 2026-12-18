@@ -79,7 +79,7 @@ with bs.App(title="Tree — lazy loading at scale", padding=16, gap=12,
     src._query = _counted_query
 
     status = bs.Signal("")
-    bs.Label(textsignal=status, font="body")
+    bs.Label(text_signal=status, font="body")
 
     tree = bs.Tree(
         data_source=src,

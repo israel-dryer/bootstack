@@ -57,9 +57,9 @@ with bs.App(title="SpinnerField Demo", padding=20, gap=16) as app:
         label="T-shirt size",
         options=["XS", "S", "M", "L", "XL", "XXL"],
         value="M",
-        textsignal=size_sig,
+        text_signal=size_sig,
     )
-    bs.Label(textsignal=size_sig, accent="secondary")
+    bs.Label(text_signal=size_sig, accent="secondary")
 
     # States
     bs.Label("States", font="heading-sm")
@@ -77,6 +77,6 @@ with bs.App(title="SpinnerField Demo", padding=20, gap=16) as app:
         wrap=True,
     )
     sf.on_change(lambda e: last.set(sf.value))
-    bs.Label(textsignal=last, accent="secondary")
+    bs.Label(text_signal=last, accent="secondary")
 
 app.run()

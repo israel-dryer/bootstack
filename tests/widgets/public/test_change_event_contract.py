@@ -275,10 +275,10 @@ SEEDED = "x = 1"
 
 BOTH_SEEDS = [
     ("TextArea/value",         lambda: bs.TextArea(value=SEEDED)),
-    ("TextArea/textsignal",    lambda: bs.TextArea(textsignal=bs.Signal(SEEDED))),
+    ("TextArea/textsignal",    lambda: bs.TextArea(text_signal=bs.Signal(SEEDED))),
     ("CodeEditor/value",       lambda: bs.CodeEditor(language="python", value=SEEDED)),
     ("CodeEditor/textsignal",  lambda: bs.CodeEditor(language="python",
-                                                     textsignal=bs.Signal(SEEDED))),
+                                                     text_signal=bs.Signal(SEEDED))),
 ]
 SEED_IDS = [c[0] for c in BOTH_SEEDS]
 

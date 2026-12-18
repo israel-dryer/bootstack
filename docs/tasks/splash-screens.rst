@@ -143,7 +143,7 @@ signal, not the (instant) main-window build.
            bs.Picture(get_icon("rocket", size=96, color="primary"), width=96, height=96)
            bs.Label("My App", font="heading-lg")
            bs.ProgressBar(signal=progress)
-           bs.Label(textsignal=status)
+           bs.Label(text_signal=status)
 
        def load():
            steps = ["settings", "plugins", "workspace"]

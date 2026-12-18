@@ -175,8 +175,8 @@ Plain callbacks work fine for most things. When state needs to flow between widg
 ```python
 with bs.App(title="Hello") as app:
     name = bs.Signal("World")
-    bs.Label(textsignal=name)      # updates automatically when name changes
-    bs.TextField(textsignal=name)  # two-way binding to the same state
+    bs.Label(text_signal=name)      # updates automatically when name changes
+    bs.TextField(text_signal=name)  # two-way binding to the same state
 
 app.run()
 ```
@@ -189,7 +189,7 @@ app.run()
 - **Layout containers** — `Column`, `Row`, `Grid`, and `Spacer` for declarative layouts; `Card`, `GroupBox`, `ScrollView`, `SplitView`, `Accordion`, `Divider`
 - **Design system** — semantic `accent` colors (primary, secondary, success, danger, warning, info) and `variant` tokens (solid, outline, ghost), consistent across widgets
 - **Built-in themes** — 10 paired light/dark variants (bootstrap, catppuccin, dracula, everforest, gruvbox, nord, one, pydata, solarized, tokyo-night) with runtime theme switching and a custom-theme API
-- **Reactive signals** — observable state with subscribe/set, integrates with widgets via `signal=` / `textsignal=`
+- **Reactive signals** — observable state with subscribe/set, integrates with widgets via `signal=` / `text_signal=`
 - **Forms & validation** — `Form` with built-in field-level validators and inline error messages
 - **DataSource** — common interface over in-memory, SQLite, and file backends, with pagination, filtering, sorting, CRUD, and CSV/TSV/Excel export
 - **Data visualization** — `Chart` embeds `matplotlib`/`seaborn` figures that theme themselves and live-update from a `Signal` or `DataSource`; managed render, blitting animation, and a themed navigation toolbar (optional `viz` / `viz-seaborn` extras)

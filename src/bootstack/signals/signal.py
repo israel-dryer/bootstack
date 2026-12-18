@@ -77,7 +77,7 @@ class Signal(Generic[T]):
     calling the signal, update it with `set()`, derive new signals with
     `map()`, and react to changes with `subscribe()`.
 
-    Bind a signal to a widget by passing it as `textsignal=` for text-bearing
+    Bind a signal to a widget by passing it as `text_signal=` for text-bearing
     widgets, or `signal=` for boolean and numeric widgets.
 
     A signal holds one type, decided by the value it is created with. Pass

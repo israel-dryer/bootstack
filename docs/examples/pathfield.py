@@ -43,8 +43,8 @@ with bs.App(title="PathField Demo", padding=20, gap=16) as app:
     # Reactive binding
     bs.Label("Reactive Binding", font="heading-sm")
     path_sig = bs.Signal("")
-    bs.PathField(label="Pick a file", textsignal=path_sig)
-    bs.Label(textsignal=path_sig, accent="secondary")
+    bs.PathField(label="Pick a file", text_signal=path_sig)
+    bs.Label(text_signal=path_sig, accent="secondary")
 
     # States
     bs.Label("States", font="heading-sm")
@@ -57,6 +57,6 @@ with bs.App(title="PathField Demo", padding=20, gap=16) as app:
     last = bs.Signal("(none)")
     pf = bs.PathField(label="Choose a file")
     pf.on_change(lambda e: last.set(pf.value))
-    bs.Label(textsignal=last, accent="secondary")
+    bs.Label(text_signal=last, accent="secondary")
 
 app.run()

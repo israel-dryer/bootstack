@@ -13,7 +13,7 @@ ALREADY_FOLLOWED = ["TextArea", "CodeEditor"]
 
 
 def _build(shown_app, name, sig):
-    return getattr(bs, name)(textsignal=sig)
+    return getattr(bs, name)(text_signal=sig)
 
 
 @pytest.mark.parametrize("name", LAGGED + ALREADY_FOLLOWED)
@@ -48,7 +48,7 @@ def test_typing_is_still_uncommitted_until_blur(shown_app):
     # The contract this fix must NOT break: `value` is the committed value, so it
     # does not follow keystrokes. Only a write the user did not type commits.
     sig = bs.Signal("a")
-    field = bs.TextField(textsignal=sig)
+    field = bs.TextField(text_signal=sig)
     entry = field._internal._entry
     root = shown_app.tk.winfo_toplevel()
     entry.focus_force()
@@ -71,7 +71,7 @@ def test_a_programmatic_write_still_emits_exactly_what_it_did_before(shown_app):
     # standing disposition is to leave that alone. This fix moves `value`, not
     # events: three writes must still be three <<Input>> and zero <<Change>>.
     sig = bs.Signal("a")
-    field = bs.TextField(textsignal=sig)
+    field = bs.TextField(text_signal=sig)
     inputs, changes = [], []
     field.on_input(lambda e: inputs.append(e))
     field.on_change(lambda e: changes.append(e))
@@ -88,7 +88,7 @@ def test_a_programmatic_write_still_emits_exactly_what_it_did_before(shown_app):
 
 def test_a_write_onto_a_placeholdered_field_is_committed(shown_app):
     sig = bs.Signal("")
-    field = bs.TextField(textsignal=sig, placeholder="Type here")
+    field = bs.TextField(text_signal=sig, placeholder="Type here")
     root = shown_app.tk.winfo_toplevel()
     root.update()
 
@@ -107,7 +107,7 @@ def test_a_formatted_write_leaves_the_display_and_the_signal_alone(shown_app, na
     # -- and the later blur then found nothing left to normalize, making the
     # divergence permanent. Normalizing belongs on commit, at blur/Return.
     sig = bs.Signal("1")
-    widget = getattr(bs, name)(textsignal=sig, value_format="#,##0.00")
+    widget = getattr(bs, name)(text_signal=sig, value_format="#,##0.00")
     entry = widget._internal._entry
     root = shown_app.tk.winfo_toplevel()
     root.update()
@@ -174,7 +174,7 @@ def test_the_deferred_change_on_a_later_focus_cycle_moves_with_value(shown_app):
     # longer does. Pinned so the CHANGELOG's account of it cannot drift.
     root = shown_app.tk.winfo_toplevel()
     sig = bs.Signal("hello")
-    field = bs.TextField(textsignal=sig)
+    field = bs.TextField(text_signal=sig)
     changes = []
     field.on_change(lambda e: changes.append((e.prev_value, e.value)))
     root.update()
@@ -198,7 +198,7 @@ def test_typing_the_pre_write_text_back_is_now_a_change(shown_app):
     # `main` was silent here, having compared against the same stale value twice.
     root = shown_app.tk.winfo_toplevel()
     sig = bs.Signal("hello")
-    field = bs.TextField(textsignal=sig)
+    field = bs.TextField(text_signal=sig)
     changes = []
     field.on_change(lambda e: changes.append((e.prev_value, e.value)))
     entry = field._internal._entry
@@ -226,7 +226,7 @@ def test_value_follows_a_clear_of_the_bound_signal(shown_app):
     # been cleared, which is what 0.4.0 shipped `clear()` for.
     root = shown_app.tk.winfo_toplevel()
     sig = bs.Signal("hello", allow_empty=True)
-    field = bs.TextField(textsignal=sig)
+    field = bs.TextField(text_signal=sig)
     root.update()
 
     sig.clear()

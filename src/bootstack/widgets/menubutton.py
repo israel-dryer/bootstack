@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, TYPE_CHECKING
 
+from bootstack._core.compat import renamed_kwarg
 from bootstack.widgets._impl.composites.dropdownbutton import DropdownButton as _InternalDropdownButton
 from bootstack.widgets._core.base import PublicWidgetBase
 from bootstack.widgets._core.icon_image_props import IconProperty
@@ -89,7 +90,7 @@ class MenuButton(IconProperty, PublicWidgetBase):
         accent: Color intent token. Defaults to the theme default.
         variant: Style variant. Default `'ghost'`.
         density: Layout density.
-        textsignal: `Signal[str]` bound to the button label text.
+        text_signal: `Signal[str]` bound to the button label text.
         localize: Whether the button text is translated through the catalog —
             `True`, `False`, or `'auto'`. Defaults to the app's `localize_mode`.
         parent: Override the context-stack parent widget.
@@ -116,13 +117,14 @@ class MenuButton(IconProperty, PublicWidgetBase):
         accent: AccentToken | str | None = None,
         variant: ButtonVariant = "default",
         density: WidgetDensity | None = None,
-        textsignal: "Signal[str] | None" = None,
+        text_signal: "Signal[str] | None" = None,
         localize: LocalizeMode | None = None,
         parent: Any = None,
         **kwargs: Any,
     ) -> None:
         self._reject_signal_text(text)
         self._parent = self._resolve_parent(parent)
+        text_signal = renamed_kwarg(kwargs, "textsignal", "text_signal", text_signal, type(self).__name__)
         layout_kw = self._split_layout_kwargs(kwargs)
         tk_master = self._parent._child_master() if self._parent else None
 
@@ -158,8 +160,8 @@ class MenuButton(IconProperty, PublicWidgetBase):
             internal_kwargs["variant"] = variant
         if density is not None:
             internal_kwargs["density"] = density
-        if textsignal is not None:
-            internal_kwargs["textsignal"] = textsignal
+        if text_signal is not None:
+            internal_kwargs["textsignal"] = text_signal
         if localize is not None:
             internal_kwargs["localize"] = localize
 
@@ -397,7 +399,7 @@ class MenuButton(IconProperty, PublicWidgetBase):
     def text(self) -> str:
         """The button's label text.
 
-        Reading reflects a bound `textsignal` (the option stays synced from
+        Reading reflects a bound `text_signal` (the option stays synced from
         the variable). Setting writes through the bound variable when one
         owns the text — keeping the signal in sync — and falls back to the
         option otherwise. On an icon-only button the label stays hidden;

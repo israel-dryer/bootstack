@@ -62,11 +62,11 @@ with bs.App(title="Button Demo", padding=20, gap=16) as app:
         btn_text = bs.Signal("Start")
         running.subscribe(lambda v: btn_text.set("Stop" if v else "Start"))
         bs.Button(
-            textsignal=btn_text,
+            text_signal=btn_text,
             accent="success",
             on_click=lambda: running.set(not running()),
         )
-        bs.Label(textsignal=btn_text, accent="secondary")
+        bs.Label(text_signal=btn_text, accent="secondary")
 
     # Compact density
     bs.Label("Compact Density", font="heading-sm")

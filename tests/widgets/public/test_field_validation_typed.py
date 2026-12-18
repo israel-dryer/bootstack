@@ -224,7 +224,7 @@ def test_error_signal_binds_to_a_label(app):
     tf = bs.TextField(value="x")
     tf.add_validation_rule("stringLength", min=3, message="too short")
     app._tk_root.update_idletasks()
-    lbl = bs.Label(textsignal=tf.error)
+    lbl = bs.Label(text_signal=tf.error)
     tf.validate()
     app._tk_root.update_idletasks()
     assert lbl.text == "too short"

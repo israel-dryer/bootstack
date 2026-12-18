@@ -116,14 +116,14 @@ States
 Reactive binding
 ~~~~~~~~~~~~~~~~
 
-Bind a ``Signal[str]`` with ``textsignal=``. The field and signal stay in
+Bind a ``Signal[str]`` with ``text_signal=``. The field and signal stay in
 sync automatically.
 
 .. code-block:: python
 
    path = bs.Signal("")
-   bs.PathField(label="Pick a file", textsignal=path)
-   bs.Label(textsignal=path, accent="secondary")   # updates on each selection
+   bs.PathField(label="Pick a file", text_signal=path)
+   bs.Label(text_signal=path, accent="secondary")   # updates on each selection
 
 Handling changes
 ~~~~~~~~~~~~~~~~
@@ -184,7 +184,7 @@ the error straight to a label and it keeps itself in sync:
 
 .. code-block:: python
 
-   bs.Label(textsignal=field.error, accent="danger")   # shows and clears itself
+   bs.Label(text_signal=field.error, accent="danger")   # shows and clears itself
 
 .. note::
 
@@ -203,7 +203,7 @@ See also
 * :doc:`numberfield` — numeric-only input with stepper
 * :doc:`Validation </reference/validation>` — the full rule set and form-level validity
 * :doc:`Customizing Fields </tasks/customizing-fields>` — add buttons or icons inside a field
-* :doc:`Signals </reference/signals>` — the reactive binding behind ``textsignal=``
+* :doc:`Signals </reference/signals>` — the reactive binding behind ``text_signal=``
 
 API
 ---

@@ -224,7 +224,7 @@ Bind the error straight to a label and it keeps itself in sync:
    email = bs.TextField(label="Email")
    email.add_validation_rule("email", message="Enter a valid email.")
 
-   bs.Label(textsignal=email.error, accent="danger")   # shows and clears itself
+   bs.Label(text_signal=email.error, accent="danger")   # shows and clears itself
 
 Read either signal on demand by calling it (``email.valid()``), or ``subscribe``
 to run code on each change. The field already shows its own message below the

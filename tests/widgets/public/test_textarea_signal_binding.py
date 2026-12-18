@@ -51,7 +51,7 @@ def _core(widget):
 def test_a_signal_write_reaches_the_widget(app, name, factory):
     # The half that already worked. Here so the write-back cannot regress it.
     sig = bs.Signal("start")
-    widget = factory(textsignal=sig)
+    widget = factory(text_signal=sig)
     _pump(app)
 
     sig.set("from signal")
@@ -63,7 +63,7 @@ def test_a_signal_write_reaches_the_widget(app, name, factory):
 @pytest.mark.parametrize("name,factory", WIDGETS, ids=IDS)
 def test_an_edit_reaches_the_signal(app, name, factory):
     sig = bs.Signal("start")
-    widget = factory(textsignal=sig)
+    widget = factory(text_signal=sig)
     _pump(app)
 
     widget.value = "typed by user"
@@ -78,7 +78,7 @@ def test_a_real_text_edit_reaches_the_signal(app, name, factory):
     # text widget the way a keystroke does, so the write-back is proven to ride
     # the edit path rather than the setter.
     sig = bs.Signal("")
-    widget = factory(textsignal=sig)
+    widget = factory(text_signal=sig)
     _pump(app)
 
     _core(widget).text.insert("end", "abc")
@@ -92,7 +92,7 @@ def test_the_signal_property_returns_the_bound_signal(app, name, factory):
     # Identity, not equality: an `is not None` assertion would pass just as well
     # against a second, unrelated signal.
     sig = bs.Signal("bound")
-    widget = factory(textsignal=sig)
+    widget = factory(text_signal=sig)
 
     assert widget.signal is sig
 
@@ -109,7 +109,7 @@ def test_alternating_writes_do_not_echo(app, name, factory):
     sig = bs.Signal("start")
     seen = []
     sig.subscribe(seen.append)
-    widget = factory(textsignal=sig)
+    widget = factory(text_signal=sig)
     _pump(app)
     baseline = len(seen)
 
@@ -150,7 +150,7 @@ def test_rebinding_releases_the_previous_hooks(app, name, factory):
     # those are what get asserted.
     first = bs.Signal("one")
     second = bs.Signal("two")
-    widget = factory(textsignal=first)
+    widget = factory(text_signal=first)
     _pump(app)
     stale_bind_id = _core(widget)._signal_change_bind_id
     assert stale_bind_id, "precondition failed — nothing was bound to push"
@@ -176,7 +176,7 @@ def test_a_non_text_signal_is_refused_at_construction(app, name, factory):
     # through the signal's own variable. Without this the first edit would call
     # set() with a str inside a Tk callback, where the failure is invisible.
     with pytest.raises(TypeError, match="Expected int, got str"):
-        factory(textsignal=bs.Signal(123))
+        factory(text_signal=bs.Signal(123))
 
 
 def test_the_refusal_matches_the_entry_backed_fields(app):
@@ -184,7 +184,7 @@ def test_the_refusal_matches_the_entry_backed_fields(app):
     messages = {}
     for label, factory in [("TextField", bs.TextField)] + WIDGETS:
         try:
-            factory(textsignal=bs.Signal(123))
+            factory(text_signal=bs.Signal(123))
         except TypeError as exc:
             messages[label] = str(exc)
 
@@ -202,7 +202,7 @@ def test_a_destroyed_widget_stops_receiving_and_raises_nothing(app, name, factor
     root.tk.createcommand("bgerror", lambda *a: seen.append(a[0] if a else ""))
     try:
         sig = bs.Signal("start")
-        widget = factory(textsignal=sig)
+        widget = factory(text_signal=sig)
         _pump(app)
 
         _core(widget).destroy()
@@ -246,7 +246,7 @@ def _blur(app, widget) -> None:
 
 def test_the_placeholder_never_reaches_the_bound_signal(app):
     sig = bs.Signal("hello")
-    ta = bs.TextArea(placeholder="Type something here", textsignal=sig)
+    ta = bs.TextArea(placeholder="Type something here", text_signal=sig)
     _pump(app)
 
     ta.value = ""
@@ -266,7 +266,7 @@ def test_every_observable_agrees_while_the_placeholder_shows(app):
     # must agree on whether the field is empty (`composites/field.py`). A signal
     # is a fourth reader of the same widget and does not get its own answer.
     sig = bs.Signal("hello")
-    ta = bs.TextArea(placeholder="Type something here", textsignal=sig)
+    ta = bs.TextArea(placeholder="Type something here", text_signal=sig)
     _pump(app)
 
     changes: list = []
@@ -301,7 +301,7 @@ def test_a_placeholder_does_not_switch_the_write_back_off(app):
     # asserts an edit still travels, on a widget that HAS a placeholder, and
     # that the placeholder comes back afterwards without polluting anything.
     sig = bs.Signal("hello")
-    ta = bs.TextArea(placeholder="Type something here", textsignal=sig)
+    ta = bs.TextArea(placeholder="Type something here", text_signal=sig)
     _pump(app)
 
     ta.value = "typed by user"
@@ -324,7 +324,7 @@ def test_a_code_write_while_the_placeholder_shows_is_not_reverted(app):
     # from application code is silently LOST. Found by driving the demo, not by
     # the suite, and it is why the write goes through the composite's setter.
     sig = bs.Signal("hello")
-    ta = bs.TextArea(placeholder="Type something here", textsignal=sig)
+    ta = bs.TextArea(placeholder="Type something here", text_signal=sig)
     _pump(app)
 
     ta.value = ""
@@ -368,7 +368,7 @@ def test_an_incremental_edit_reaches_the_signal(app, name, factory):
     # fired on whole-document replacement -- which is all the setter tests can
     # see -- would still pass a single end-state assertion.
     sig = bs.Signal("")
-    widget = factory(textsignal=sig)
+    widget = factory(text_signal=sig)
     _pump(app)
     text = _core(widget).text
 
@@ -387,7 +387,7 @@ def test_an_incremental_edit_reaches_the_signal(app, name, factory):
 def test_clearing_by_editing_then_blurring_keeps_the_placeholder_out(app):
     # The finding's scenario reached through the edit door instead of the setter.
     sig = bs.Signal("hello")
-    ta = bs.TextArea(placeholder="Type something here", textsignal=sig)
+    ta = bs.TextArea(placeholder="Type something here", text_signal=sig)
     _pump(app)
     text = _core(ta).text
 

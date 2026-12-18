@@ -259,13 +259,13 @@ when the shell is built with ``show_statusbar=True``. ``add_spacer()`` (or
    shell.statusbar.add_spacer()
    shell.statusbar.add_text("v1.0", side="right")
 
-Pass ``textsignal=`` to make a segment **reactive** — bind it to a
+Pass ``text_signal=`` to make a segment **reactive** — bind it to a
 :class:`Signal <bootstack.Signal>` and it updates live as the value changes:
 
 .. code-block:: python
 
    selected = bs.Signal("0 selected")
-   shell.statusbar.add_text(textsignal=selected)
+   shell.statusbar.add_text(text_signal=selected)
    ...
    selected.set("3 selected")   # the status updates automatically
 

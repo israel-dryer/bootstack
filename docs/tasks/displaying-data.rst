@@ -30,7 +30,7 @@ changes:
 .. code-block:: python
 
    count = bs.Signal(0)
-   bs.Label(textsignal=count.map(lambda n: f"{n} unread"), font="heading-md")
+   bs.Label(text_signal=count.map(lambda n: f"{n} unread"), font="heading-md")
    bs.Badge("New", accent="success")
 
 Lists

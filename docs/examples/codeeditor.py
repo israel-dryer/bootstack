@@ -67,7 +67,7 @@ with bs.App(title="CodeEditor Demo", size=(800, 700)) as app:
                 bs.Button("Undo",       on_click=lambda: editor.undo())
                 bs.Button("Redo",       on_click=lambda: editor.redo())
                 bs.Button("Mark saved", on_click=lambda: editor.mark_saved())
-                bs.Label(textsignal=dirty_sig, accent="secondary")
+                bs.Label(text_signal=dirty_sig, accent="secondary")
 
             # Search / replace
             bs.Label("Search / Replace", font="heading-sm")
@@ -86,6 +86,6 @@ with bs.App(title="CodeEditor Demo", size=(800, 700)) as app:
                 pos_sig.set(f"line {line}, col {col}")
 
             ed3.on_cursor_move(_update_pos)
-            bs.Label(textsignal=pos_sig, accent="secondary")
+            bs.Label(text_signal=pos_sig, accent="secondary")
 
 app.run()

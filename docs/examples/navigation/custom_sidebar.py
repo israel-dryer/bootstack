@@ -53,7 +53,7 @@ with bs.AppShell(title="Shop", size=(900, 580)) as shell:
     with shell.content:
         with bs.Column(horizontal_items="left", gap=8, padding=(16, 10)):
             bs.Label("Results", font="heading-lg")
-            bs.Label(textsignal=results)
+            bs.Label(text_signal=results)
 
     category.subscribe(recompute)
     max_price.subscribe(recompute)

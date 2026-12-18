@@ -3,6 +3,7 @@ from __future__ import annotations
 import tkinter
 from typing import overload, Any, Callable, Literal, TYPE_CHECKING
 
+from bootstack._core.compat import renamed_kwarg
 from bootstack.widgets._impl.composites.textarea.textarea import TextArea as _InternalTextArea
 from bootstack.widgets._core.base import PublicWidgetBase
 from bootstack.widgets._core.choices import validate_choice
@@ -43,7 +44,7 @@ class TextArea(PublicWidgetBase):
 
     Args:
         value: Initial text content.
-        textsignal: Reactive `Signal[str]` linked to the text content.
+        text_signal: Reactive `Signal[str]` linked to the text content.
         label: Label displayed above the field.
         message: Hint text displayed below the field.
         required: If True, field cannot be left empty.
@@ -72,7 +73,7 @@ class TextArea(PublicWidgetBase):
         self,
         value: str = "",
         *,
-        textsignal: "Signal[str] | None" = None,
+        text_signal: "Signal[str] | None" = None,
         label: str | None = None,
         message: str | None = None,
         required: bool = False,
@@ -91,6 +92,7 @@ class TextArea(PublicWidgetBase):
     ) -> None:
         validate_choice(scrollbars, ("auto", "vertical", "both", "none"), param="scrollbars", widget="TextArea")
         self._parent = self._resolve_parent(parent)
+        text_signal = renamed_kwarg(kwargs, "textsignal", "text_signal", text_signal, type(self).__name__)
         layout_kw = self._split_layout_kwargs(kwargs)
 
         tk_master = self._parent._child_master() if self._parent else None
@@ -106,8 +108,8 @@ class TextArea(PublicWidgetBase):
             "font": font,
             "accent": accent,
         }
-        if textsignal is not None:
-            internal_kwargs["textsignal"] = textsignal
+        if text_signal is not None:
+            internal_kwargs["textsignal"] = text_signal
         if label is not None:
             internal_kwargs["label"] = label
         if message is not None:

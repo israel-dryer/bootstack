@@ -39,8 +39,8 @@ with bs.App(title="TextField Demo", padding=20, gap=16) as app:
     bs.Label("Reactive Binding", font="heading-sm")
     with bs.Column(gap=6, horizontal="stretch"):
         name = bs.Signal("bootstack")
-        bs.TextField(label="Name", textsignal=name, horizontal="stretch")
-        bs.Label(textsignal=name, accent="secondary", font="caption")
+        bs.TextField(label="Name", text_signal=name, horizontal="stretch")
+        bs.Label(text_signal=name, accent="secondary", font="caption")
 
     # Live character count via on_input
     bs.Label("Live Character Count (on_input)", font="heading-sm")

@@ -45,7 +45,7 @@ with bs.App(title="TimeField Demo", padding=20, gap=16) as app:
     time_sig = bs.Signal(now)
     bs.TimeField(label="Pick a time", signal=time_sig)
     time_text = time_sig.map(lambda t: t.strftime("%I:%M %p") if t else "")
-    bs.Label(textsignal=time_text, accent="secondary")
+    bs.Label(text_signal=time_text, accent="secondary")
 
     # States
     bs.Label("States", font="heading-sm")
@@ -58,7 +58,7 @@ with bs.App(title="TimeField Demo", padding=20, gap=16) as app:
     last = bs.Signal("(none)")
     tf = bs.TimeField(label="Choose a time")
     tf.on_change(lambda e: last.set(str(tf.value)))
-    bs.Label(textsignal=last, accent="secondary")
+    bs.Label(text_signal=last, accent="secondary")
 
     # Validation
     bs.Label("Validation", font="heading-sm")
