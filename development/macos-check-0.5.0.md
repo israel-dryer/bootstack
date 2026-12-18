@@ -22,6 +22,13 @@ Stage Manager off, Screen Recording granted. `.venv/bin/python tests/run_gui.py 
 
 The MenuButton and ContextMenu rows in the "menus" dialog use the native menus on aqua, which #594 did not touch -- a failure there is a finding but not a #594 regression.
 
+### Results, 2026-12-18 at `e3976d19`
+
+- Suite: green, `1866 / 51`, 40 legs.
+- `rename`: pass.
+- #594 Select rows: FAIL -- options ignore mouse clicks in a modal dialog (keyboard works). Pre-existing (same at `3963ad64`), caused by the dialog's grab; filed as #601, does not block 0.5.0 (maintainer). The menu rows are native on aqua and were not exercised.
+- #597 rows: pass. Driven in code rather than clicked (`Select.value`, the toggle's and the relabel button's `invoke()`): the checkbox read `Print Form 2`/`Print Form 3`, the toggle `Following`/`Follow`, the switch its new label, both in the property and on screen.
+
 ## 3. After
 
 Record the suite count and each row's result in CLAUDE.md. A pass lets #594 and #597 close when 0.5.0 ships; a fail is the maintainer's call (new issue, or blocks the release).
