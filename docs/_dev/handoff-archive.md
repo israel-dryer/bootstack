@@ -1908,6 +1908,7 @@ generations of stale numbers are therefore in circulation:
 | 2026-08-07 | `0.5.0 / 0.6.0 / 0.7.0` | `0.7.0 / 0.8.0 / 0.9.0` |
 | **before 2026-08-19** | `0.4.0 — Strictness and value types` | `0.5.0 — Strictness and value types` |
 | **before 2026-08-19** | `0.5.0 / 0.6.0 / 0.7.0 / 0.8.0` | `0.6.0 / 0.7.0 / 0.8.0 / 0.9.0` |
+| **before 2026-12-18** | `0.5.0 / 0.6.0 / 0.7.0 / 0.8.0 / 0.9.0` | `0.6.0 / 0.7.0 / 0.8.0 / 0.9.0 / 0.10.0` — 0.5.0 was cut for #597 + the `text_signal` rename; every "now means" above moves up one too |
 
 ⚠ **THE 2026-08-19 ROW IS THE THIRD RENUMBERING, and unlike the first two it was
 NOT a restructuring** — nothing was re-scoped. A new minor (`0.4.0 — Signal

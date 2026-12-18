@@ -105,9 +105,9 @@ The `PLAN.md`/`REVIEW.md` session-boundary sequence is **retired**. A plan is wr
 
 ### `0.5.0` — next release (maintainer, 2026-12-18): #597 + the `text_signal` rename, with the 0.4.11 fixes
 
-- **#597 + rename — on `feat/597-text-signal`.** `Checkbox`/`Switch`/`ToggleButton` take `text_signal=` and expose a live `label` (`ToggleButton.text`). `textsignal=` → `text_signal=` on the 9 constructors + `StatusBar.add_text`; `Form.field_textsignal()` → `field_text_signal()`. Old names warn via `_core/compat.py` (ported from ttkbootstrap's `style/_compat.py`; `skip_file_prefixes` points the warning at the user's line; both names → `TypeError`; `RENAMED` + a test that fails once `pyproject` reaches 1.0). Internal `_impl` keeps `textsignal`. The boolean controls never took `textsignal=`, so they get no alias. ⚠ The milestones below must be renumbered one minor up when 0.5.0 is cut.
+- **#597 + rename — on `feat/597-text-signal`.** `Checkbox`/`Switch`/`ToggleButton` take `text_signal=` and expose a live `label` (`ToggleButton.text`). `textsignal=` → `text_signal=` on the 9 constructors + `StatusBar.add_text`; `Form.field_textsignal()` → `field_text_signal()`. Old names warn via `_core/compat.py` (ported from ttkbootstrap's `style/_compat.py`; `skip_file_prefixes` points the warning at the user's line; both names → `TypeError`; `RENAMED` + a test that fails once `pyproject` reaches 1.0). Internal `_impl` keeps `textsignal`. The boolean controls never took `textsignal=`, so they get no alias. The numbered milestones below were renumbered one minor up on 2026-12-18 to make room.
 
-### `0.5.0 — Strictness and value types` — breaks batched into ONE migration
+### `0.6.0 — Strictness and value types` — breaks batched into ONE migration
 
 - **#383** — presentation kwargs that degrade silently (`density`, `Tabs.orient`, `Slider.orient`, `Gauge.variant`) and args that leak a raw `TclError`/`AttributeError` (`Button.icon_position`, `Label.justify`, `Scrollbar.variant`, `Expander.icon_position`, `ProgressBar.mode`). **Sweep by argument name, not by widget.** Folds in `Slider.value = None` leaking `TypeError` (reachable via `form.set`) and `show_grid=True` accepted on `Row`. Unknown *names* already raise (#472); what is left is bad *values* — and `App`/`AppShell`/`Workbench`/`Window` still report unknown names as `Tk.__init__` or a bare `TclError`, never the widget.
 - **#369** — the selection family disagrees on off-list values (`SelectButton` raises both ways; `RadioGroup` accepts at construction, raises on assignment; `ToggleGroup` accepts both; where accepted, `value` says `'MX'` while `selection` says `None`). **One family decision, not four patches.**
@@ -119,7 +119,7 @@ The `PLAN.md`/`REVIEW.md` session-boundary sequence is **retired**. A plan is wr
 
 A raise-where-accepted fix can still ship as a patch when **no working code can reach the break** — #481 did (every call it rejects had built a signal that could never hold a value). That is an exception, not a reason to move #445.
 
-### `0.6.0 — Form, signals, and composite authoring`
+### `0.7.0 — Form, signals, and composite authoring`
 
 - **#389** — `Form.reset()` / `Form.clear()`, design settled on the issue. Different verbs: reset = construction-time originals (not user-implementable, so it needs an `__init__` snapshot), clear = `None` (Slider clears to `min_value`). Both clear validation state.
 - **#412** — publish `register_widget_events()` for composite authors, keeping the typo guard. Until then `docs/reference/events.rst` stays silent on custom events. Folds in narrowing `resolve_event()`'s error, which lists every class's events process-wide, not the widget's.
@@ -129,9 +129,9 @@ A raise-where-accepted fix can still ship as a patch when **no working code can 
 
 | Milestone | Issues |
 |---|---|
-| `0.7.0 — Guided flows` | #311 `Timeline`, #312 `Wizard` |
-| `0.8.0 — Power-user interactions` | #315 `DropZone`, #316 command palette |
-| `0.9.0 — Structured editing` | #192 color-swatch select (lock shape/naming with the maintainer first), #314 `PropertyInspector` |
+| `0.8.0 — Guided flows` | #311 `Timeline`, #312 `Wizard` |
+| `0.9.0 — Power-user interactions` | #315 `DropZone`, #316 command palette |
+| `0.10.0 — Structured editing` | #192 color-swatch select (lock shape/naming with the maintainer first), #314 `PropertyInspector` |
 | `Tcl/Tk 9 support` (blocked on hardware) | #376 DataTable cell padding, #378 suite dies on Tk 9 |
 | `Hot reload (provisional)` | #322, #328 (the E2E multi-file reload test — the maintainer will write it) |
 | `Additions awaiting a minor` | #208 persistent DataTable selection, #317 top-line tab indicator, #352 Markdown render |
