@@ -8,7 +8,7 @@ and from 0.1.0 onward the project adheres to
 
 <!-- release-notes-start -->
 
-## [Unreleased]
+## [0.5.0] — Dynamic labels, text_signal and modal dialog fixes
 
 ### Added
 
@@ -534,6 +534,7 @@ time, you can ignore this section.)
 - `Toolbar.add_widget` / `StatusBar.add_widget` are now class-based
   (`add_widget(WidgetClass, **kwargs)`).
 
+[0.5.0]: https://github.com/israel-dryer/bootstack/releases/tag/v0.5.0
 [0.4.10]: https://github.com/israel-dryer/bootstack/releases/tag/v0.4.10
 [0.4.9]: https://github.com/israel-dryer/bootstack/releases/tag/v0.4.9
 [0.4.8]: https://github.com/israel-dryer/bootstack/releases/tag/v0.4.8
