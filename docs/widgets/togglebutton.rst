@@ -149,6 +149,17 @@ directly.
    bs.ToggleButton("Bold", signal=bold, on_icon="type-bold")
    bold.subscribe(lambda v: apply_bold(v))
 
+Dynamic text
+~~~~~~~~~~~~
+
+Bind the button text with ``text_signal=``, or set ``text`` at any time.
+
+.. code-block:: python
+
+   caption = bs.Signal("Follow")
+   bs.ToggleButton(text_signal=caption)
+   caption.set("Following")
+
 Disabled
 ~~~~~~~~
 

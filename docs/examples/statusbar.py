@@ -13,14 +13,14 @@ with bs.App(title="StatusBar demo", minsize=(720, 360), padding=16) as app:
             sb1.add_text("UTF-8", side="right")
             sb1.add_text("main", icon="git", side="right")
 
-        # ── Reactive (textsignal) ──────────────────────────────────────────
+        # ── Reactive (text_signal) ──────────────────────────────────────────
         with bs.Column(gap=4):
-            bs.Label("Reactive (textsignal)", font="heading-sm")
+            bs.Label("Reactive (text_signal)", font="heading-sm")
             issues = bs.Signal("0 issues")
             seen = {"n": 0}
 
             sb2 = bs.StatusBar(horizontal="stretch")
-            sb2.add_text(textsignal=issues, icon="exclamation-triangle")
+            sb2.add_text(text_signal=issues, icon="exclamation-triangle")
             sb2.add_text("Saved", icon="cloud-check", side="right")
 
             def add_issue():

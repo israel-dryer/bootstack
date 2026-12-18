@@ -51,7 +51,7 @@ def run_icons() -> None:
         with bs.Row(padding=(12, 8), gap=10, horizontal="stretch", vertical_items="center"):
             search = bs.TextField(placeholder="Search icons", grow=True)
             search.insert_addon("label", "before", icon="search")
-            bs.Label(textsignal=count, font="caption", accent="muted")
+            bs.Label(text_signal=count, font="caption", accent="muted")
 
         bs.Divider()
 
@@ -71,7 +71,7 @@ def run_icons() -> None:
         bs.Divider()
 
         with bs.Row(padding=(12, 4), horizontal="stretch", surface="chrome"):
-            bs.Label(textsignal=status, font="caption", accent="muted")
+            bs.Label(text_signal=status, font="caption", accent="muted")
 
         def on_search(event) -> None:
             query = event.text.strip().lower()

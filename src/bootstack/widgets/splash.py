@@ -33,7 +33,7 @@ class Splash(FlexContainer):
             with bs.Splash(min_duration=1.0):
                 bs.Picture(logo)
                 bs.Label("My App", font="heading-lg")
-                bs.Label("Loading…", textsignal=status)
+                bs.Label("Loading…", text_signal=status)
             # ...build the heavy app body — the splash covers this cost...
         app.run()
 

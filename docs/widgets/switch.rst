@@ -60,6 +60,16 @@ directly.
    bs.Switch("Dark mode", signal=dark_mode)
    dark_mode.subscribe(lambda v: bs.set_theme("dark" if v else "light"))
 
+Dynamic label
+~~~~~~~~~~~~~
+
+Bind the label text with ``text_signal=``, or set ``label`` at any time.
+
+.. code-block:: python
+
+   sync = bs.Switch("Sync")
+   sync.label = "Sync (last run 5 min ago)"
+
 Custom values
 ~~~~~~~~~~~~~
 

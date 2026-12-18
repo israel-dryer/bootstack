@@ -106,14 +106,14 @@ def test_datetime_signal_reads_back_object_not_string(app):
 
 
 @pytest.mark.parametrize("name, make", [
-    ("NumberField", lambda: bs.NumberField(textsignal=bs.Signal("0"))),
-    ("DateField", lambda: bs.DateField(textsignal=bs.Signal(""))),
-    ("TimeField", lambda: bs.TimeField(textsignal=bs.Signal(""))),
+    ("NumberField", lambda: bs.NumberField(text_signal=bs.Signal("0"))),
+    ("DateField", lambda: bs.DateField(text_signal=bs.Signal(""))),
+    ("TimeField", lambda: bs.TimeField(text_signal=bs.Signal(""))),
 ])
 def test_typed_fields_reject_textsignal(app, name, make):
     # A typed field binds its value via signal=; textsignal= is removed and must
     # fail loudly (not be silently swallowed by **kwargs).
-    with pytest.raises(TypeError, match="textsignal"):
+    with pytest.raises(TypeError, match="text_signal"):
         make()
 
 

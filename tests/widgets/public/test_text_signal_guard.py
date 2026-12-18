@@ -13,7 +13,7 @@ import bootstack as bs
 @pytest.mark.parametrize("cls", [bs.Label, bs.Button, bs.MenuButton])
 def test_signal_in_text_slot_raises(app, cls):
     sig = bs.Signal("hello")
-    with pytest.raises(TypeError, match="textsignal="):
+    with pytest.raises(TypeError, match="text_signal="):
         cls(sig)
 
 
@@ -26,5 +26,5 @@ def test_plain_text_still_works(app, cls):
 @pytest.mark.parametrize("cls", [bs.Label, bs.Button, bs.MenuButton])
 def test_textsignal_binding_still_works(app, cls):
     sig = bs.Signal("bound")
-    w = cls(textsignal=sig)
+    w = cls(text_signal=sig)
     assert w.text == "bound"

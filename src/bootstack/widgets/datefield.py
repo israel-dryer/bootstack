@@ -100,9 +100,10 @@ class DateField(ValueSignalMixin, FieldAddonMixin, PublicWidgetBase):
         validate_choice(selection_mode, ("single", "range"), param="selection_mode", widget="DateField")
         self._parent = self._resolve_parent(parent)
         # Must stay ABOVE the split, which rejects leftovers generically.
-        if "textsignal" in kwargs:
+        bad = next((k for k in ("text_signal", "textsignal") if k in kwargs), None)
+        if bad:
             raise TypeError(
-                "DateField does not accept 'textsignal=' — a date field binds its "
+                f"DateField does not accept '{bad}=' — a date field binds its "
                 "date value. Use signal= with a date-typed Signal "
                 "(e.g. Signal(date.today()))."
             )

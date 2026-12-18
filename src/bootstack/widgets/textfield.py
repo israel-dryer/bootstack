@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import overload, Any, Callable, Literal, TYPE_CHECKING
 
+from bootstack._core.compat import renamed_kwarg
 from bootstack.widgets._impl.composites.textentry import TextEntry as _InternalTextEntry
 from bootstack.widgets._core.base import PublicWidgetBase
 from bootstack.widgets._core.events import register_widget_events
@@ -49,7 +50,7 @@ class TextField(FieldAddonMixin, PublicWidgetBase):
     Args:
         value: Initial text value.
         placeholder: Ghost text shown when the field is empty and unfocused.
-        textsignal: Reactive `Signal[str]` bound to the field text. The
+        text_signal: Reactive `Signal[str]` bound to the field text. The
             field value and signal stay in sync automatically.
         value_format: Format applied when displaying and parsing the value —
             a named preset (e.g. `'decimal'`, `'currency'`, `'percent'`) or a
@@ -83,7 +84,7 @@ class TextField(FieldAddonMixin, PublicWidgetBase):
         value: str = "",
         *,
         placeholder: str | None = None,
-        textsignal: "Signal[str] | None" = None,
+        text_signal: "Signal[str] | None" = None,
         value_format: str | None = None,
         label: str | None = None,
         message: str | None = None,
@@ -100,6 +101,7 @@ class TextField(FieldAddonMixin, PublicWidgetBase):
         **kwargs: Any,
     ) -> None:
         self._parent = self._resolve_parent(parent)
+        text_signal = renamed_kwarg(kwargs, "textsignal", "text_signal", text_signal, type(self).__name__)
         layout_kw = self._split_layout_kwargs(kwargs)
         tk_master = self._parent._child_master() if self._parent else None
 
@@ -110,8 +112,8 @@ class TextField(FieldAddonMixin, PublicWidgetBase):
             internal_kwargs["value"] = value
         if placeholder is not None:
             internal_kwargs["placeholder"] = placeholder
-        if textsignal is not None:
-            internal_kwargs["textsignal"] = textsignal
+        if text_signal is not None:
+            internal_kwargs["textsignal"] = text_signal
         if value_format is not None:
             internal_kwargs["value_format"] = value_format
         if label is not None:

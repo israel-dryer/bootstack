@@ -119,6 +119,18 @@ this comes up in the "select all" pattern where indeterminate is computed from
 other boxes. For the same reason a signal created with
 :ref:`allow_empty=True <signals-empty>` is refused at the binding.
 
+Dynamic label
+~~~~~~~~~~~~~
+
+Bind the label text with ``text_signal=`` to change it with the rest of the
+app, or set ``label`` at any time.
+
+.. code-block:: python
+
+   form_name = bs.Signal("Form 1")
+   bs.Select(["Form 1", "Form 2"], signal=form_name)
+   bs.Checkbox(text_signal=form_name.map(lambda name: f"Print {name}"))
+
 Custom values
 ~~~~~~~~~~~~~
 

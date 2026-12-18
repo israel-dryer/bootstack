@@ -103,7 +103,7 @@ def test_a_destroyed_field_does_not_write_its_value_into_a_shared_signal(en):
     name = bs.Signal("")
     old = bs.Column()
     with old:
-        bs.TextField(textsignal=name)
+        bs.TextField(text_signal=name)
     app._tk_root.update()
     name.set("Alice")
     app._tk_root.update()
@@ -111,7 +111,7 @@ def test_a_destroyed_field_does_not_write_its_value_into_a_shared_signal(en):
     app._tk_root.update()
 
     with bs.Column():
-        bs.TextField(textsignal=name)
+        bs.TextField(text_signal=name)
     app._tk_root.update()
     name.set("Bob")
     app._tk_root.update()

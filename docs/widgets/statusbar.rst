@@ -60,14 +60,14 @@ split the band at a chosen point.
 Reactive segments
 ~~~~~~~~~~~~~~~~~~~
 
-Pass ``textsignal=`` to bind a segment to a :class:`Signal <bootstack.Signal>` —
+Pass ``text_signal=`` to bind a segment to a :class:`Signal <bootstack.Signal>` —
 the text follows the signal's value and updates live as it changes, ideal for a
 running count or sync state.
 
 .. code-block:: python
 
    issues = bs.Signal("0 issues")
-   sb.add_text(textsignal=issues, icon="exclamation-triangle")
+   sb.add_text(text_signal=issues, icon="exclamation-triangle")
 
    issues.set("3 issues")   # the segment updates automatically
 

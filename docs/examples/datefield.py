@@ -49,7 +49,7 @@ with bs.App(title="DateField Demo", padding=20, gap=16) as app:
     date_sig = bs.Signal(today)
     bs.DateField(label="Pick a date", signal=date_sig)
     date_text = date_sig.map(lambda d: d.strftime("%B %d, %Y") if d else "")
-    bs.Label(textsignal=date_text, accent="secondary")
+    bs.Label(text_signal=date_text, accent="secondary")
 
     # States
     bs.Label("States", font="heading-sm")
@@ -62,7 +62,7 @@ with bs.App(title="DateField Demo", padding=20, gap=16) as app:
     last = bs.Signal("(none)")
     picker = bs.DateField(label="Choose a date")
     picker.on_change(lambda e: last.set(str(picker.value)))
-    bs.Label(textsignal=last, accent="secondary")
+    bs.Label(text_signal=last, accent="secondary")
 
     # Validation
     bs.Label("Validation", font="heading-sm")

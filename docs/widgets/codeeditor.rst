@@ -159,7 +159,7 @@ so map the stream — not the property — and read the position inside the map:
 .. code-block:: python
 
    status = bs.Signal("Ln 1, Col 1")
-   bs.Label(textsignal=status)
+   bs.Label(text_signal=status)
 
    (
        editor.on_cursor_move()

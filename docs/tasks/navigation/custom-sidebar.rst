@@ -30,7 +30,7 @@ the sidebar is yours to fill and manage.
 
    with shell.content:
        bs.Label("Results", font="heading-lg")
-       bs.Label(textsignal=results)
+       bs.Label(text_signal=results)
 
 Because there are no pages, `navigate()` does not apply — the content is whatever
 you put there and update.

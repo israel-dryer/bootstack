@@ -16,7 +16,7 @@ Usage
 -----
 
 The content is the ``value`` (read or set it directly, or bind a ``Signal`` with
-``textsignal=``). Listen as the user types with ``on_input``, or once they leave
+``text_signal=``). Listen as the user types with ``on_input``, or once they leave
 the field with ``on_change`` — that input-vs-commit choice is the main decision
 you make. Everything else (validation, undo/redo, dirty tracking) layers on top
 for richer editor-like fields.
@@ -105,14 +105,14 @@ States
 Reactive binding
 ~~~~~~~~~~~~~~~~
 
-Bind a ``Signal[str]`` with ``textsignal=``. The field and signal stay in
+Bind a ``Signal[str]`` with ``text_signal=``. The field and signal stay in
 sync automatically.
 
 .. code-block:: python
 
    content = bs.Signal("")
-   bs.TextArea(label="Notes", textsignal=content)
-   bs.Label(textsignal=content, accent="secondary")
+   bs.TextArea(label="Notes", text_signal=content)
+   bs.Label(text_signal=content, accent="secondary")
 
 Handling changes
 ~~~~~~~~~~~~~~~~

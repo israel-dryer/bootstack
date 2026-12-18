@@ -22,7 +22,7 @@ one, a ``bool`` makes a boolean one:
    enabled = bs.Signal(True)     # boolean signal
 
    with bs.App() as app:
-       bs.TextField(textsignal=name)
+       bs.TextField(text_signal=name)
    app.run()
 
 .. note::
@@ -52,15 +52,15 @@ Binding to widgets
 ------------------
 
 Pass a signal to a widget to create a two-way binding. Text-bearing widgets use
-``textsignal=``; boolean and numeric widgets use ``signal=``:
+``text_signal=``; boolean and numeric widgets use ``signal=``:
 
 .. code-block:: python
 
    name = bs.Signal("World")   # defined at module level
 
    with bs.App(gap=8) as app:
-       bs.TextField(textsignal=name)
-       bs.Label(textsignal=name)         # mirrors the field as you type
+       bs.TextField(text_signal=name)
+       bs.Label(text_signal=name)         # mirrors the field as you type
        bs.Button("Greet", on_click=lambda: print(f"Hello, {name()}!"))
    app.run()
 
@@ -70,7 +70,7 @@ consistent.
 
 .. seealso::
 
-   ``textsignal=`` is for widgets that carry text
+   ``text_signal=`` is for widgets that carry text
    (:class:`~bootstack.TextField`, :class:`~bootstack.TextArea`). ``signal=`` is
    for widgets that carry a typed value — boolean, numeric, date, and time
    (:class:`~bootstack.Checkbox`, :class:`~bootstack.Slider`,
@@ -101,14 +101,14 @@ signal back gives you a ``date``:
    due()              # datetime.date(2026, 1, 15) — a date, not "2026-01-15"
 
 To show a typed value *as text* — a caption or summary label — derive a text
-signal with ``map()`` and bind it with ``textsignal=``:
+signal with ``map()`` and bind it with ``text_signal=``:
 
 .. code-block:: python
 
    due = bs.Signal(date(2026, 1, 15))
    due_text = due.map(lambda d: d.strftime("%b %d, %Y"))
 
-   bs.Label(textsignal=due_text)      # "Jan 15, 2026", re-derived on every change
+   bs.Label(text_signal=due_text)      # "Jan 15, 2026", re-derived on every change
 
 A transform runs on whatever the source holds, so one whose source
 :ref:`can be empty <signals-empty>` needs a little more care.
@@ -175,7 +175,7 @@ empty is ``""``:
 .. code-block:: python
 
    name = bs.Signal("Ada", allow_empty=True)
-   bs.TextField(textsignal=name)
+   bs.TextField(text_signal=name)
    name.clear()
    name()              # "" — this signal is the field's variable
 
@@ -210,7 +210,7 @@ the empty. Handle it, or the transform runs against nothing:
 **Return a value for the empty case, never** ``None``. A derived signal is an
 ordinary one — nothing declared it able to be empty — so returning ``None``
 raises out of the transform. Return the empty *of the type you are deriving*:
-``""`` above, because the result is text and is bound with ``textsignal=``.
+``""`` above, because the result is text and is bound with ``text_signal=``.
 
 A signal that cannot be empty needs none of this, which is why the earlier
 ``map()`` example has no check.
@@ -280,7 +280,7 @@ See also
 --------
 
 - :doc:`/reference/events` — the ``subscribe`` / ``Stream`` model for widget events.
-- :doc:`/widgets/textfield` — an input widget that accepts ``textsignal=`` / ``signal=``.
+- :doc:`/widgets/textfield` — an input widget that accepts ``text_signal=`` / ``signal=``.
 
 API reference
 -------------

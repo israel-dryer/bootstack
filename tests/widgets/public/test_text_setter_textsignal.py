@@ -29,7 +29,7 @@ def test_label_text_round_trip_unbound(app):
 
 def test_label_text_round_trip_with_textsignal(app):
     sig = bs.Signal("Initial")
-    lbl = bs.Label(textsignal=sig)
+    lbl = bs.Label(text_signal=sig)
     assert lbl.text == "Initial"
 
     # Setter writes through the bound variable and keeps the signal in sync.
@@ -46,7 +46,7 @@ def test_label_text_round_trip_with_textsignal(app):
 
 def test_badge_text_round_trip_with_textsignal(app):
     sig = bs.Signal("1")
-    badge = bs.Badge(textsignal=sig)
+    badge = bs.Badge(text_signal=sig)
     assert badge.text == "1"
     badge.text = "9+"
     assert badge.text == "9+"
@@ -64,7 +64,7 @@ def test_menubutton_text_round_trip_unbound(app):
 
 def test_menubutton_text_round_trip_with_textsignal(app):
     sig = bs.Signal("Initial")
-    mb = bs.MenuButton(textsignal=sig)
+    mb = bs.MenuButton(text_signal=sig)
     assert mb.text == "Initial"
 
     # Setter writes through the bound variable and keeps the signal in sync.

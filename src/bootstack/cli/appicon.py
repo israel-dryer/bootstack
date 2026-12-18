@@ -63,15 +63,15 @@ def run_appicon() -> None:
             # ── Controls ──────────────────────────────────────────────────────
             with bs.Column(padding=16, gap=24, vertical="stretch", horizontal_items="stretch"):
                 bs.Label("App Icon Designer", font="heading-md")
-                bs.Label(textsignal=status_sig, font="caption", accent="muted", wrap_width=225)
+                bs.Label(text_signal=status_sig, font="caption", accent="muted", wrap_width=225)
 
-                gl = bs.TextField(textsignal=glyph_sig, label="Glyph")
+                gl = bs.TextField(text_signal=glyph_sig, label="Glyph")
                 gl.insert_addon("button", "after", icon="grid-fill", on_click=lambda: _open_picker(gl))
 
-                bg = bs.TextField(textsignal=bg_sig, label="Background color")
+                bg = bs.TextField(text_signal=bg_sig, label="Background color")
                 bg.insert_addon("button", "after", icon="palette-fill", on_click=lambda: _pick(bg_sig))
 
-                fg = bs.TextField(textsignal=fg_sig, label="Foreground")
+                fg = bs.TextField(text_signal=fg_sig, label="Foreground")
                 fg.insert_addon("button", "after", icon="palette-fill", on_click=lambda: _pick(fg_sig))
 
                 bs.NumberField(signal=radius_sig, min_value=0.00, max_value=0.50, step=0.01, label="Corner radius (macOS tile)")
@@ -196,8 +196,8 @@ def run_appicon() -> None:
             query = bs.Signal("")
             count = bs.Signal("")
             with bs.Column(padding=12, gap=8, grow=True, horizontal="stretch"):
-                bs.TextField(textsignal=query, placeholder="Search icons…", horizontal="stretch")
-                bs.Label(textsignal=count, font="caption", accent="muted")
+                bs.TextField(text_signal=query, placeholder="Search icons…", horizontal="stretch")
+                bs.Label(text_signal=count, font="caption", accent="muted")
                 scroller = bs.ScrollView(grow=True, horizontal="stretch", height=430)
 
         def _choose(name: str) -> None:

@@ -61,7 +61,7 @@ value and re-formats live as either the value or the locale changes:
 .. code-block:: python
 
    total = bs.Signal(1234.56)
-   bs.Label(textsignal=total, value_format="currency")   # re-formats when total changes
+   bs.Label(text_signal=total, value_format="currency")   # re-formats when total changes
 
 So ``LV`` formats a one-off value and ``value_format=`` formats a reactive one;
 both take the same format specs below.

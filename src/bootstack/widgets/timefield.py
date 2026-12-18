@@ -90,9 +90,10 @@ class TimeField(ValueSignalMixin, FieldAddonMixin, PublicWidgetBase):
     ) -> None:
         self._parent = self._resolve_parent(parent)
         # Must stay ABOVE the split, which rejects leftovers generically.
-        if "textsignal" in kwargs:
+        bad = next((k for k in ("text_signal", "textsignal") if k in kwargs), None)
+        if bad:
             raise TypeError(
-                "TimeField does not accept 'textsignal=' — a time field binds its "
+                f"TimeField does not accept '{bad}=' — a time field binds its "
                 "time value. Use signal= with a time-typed Signal "
                 "(e.g. Signal(time(9, 0)))."
             )

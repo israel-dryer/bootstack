@@ -194,7 +194,7 @@ class FieldAddonMixin:
         """Reactive `Signal[str]` — the current validation error, `''` when valid.
 
         Bind it to surface the message anywhere, for example
-        `bs.Label(textsignal=field.error)`.
+        `bs.Label(text_signal=field.error)`.
         """
         return self._internal._entry._error_signal
 

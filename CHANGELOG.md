@@ -10,6 +10,14 @@ and from 0.1.0 onward the project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- **A `Checkbox`, `Switch` or `ToggleButton` label can now change after it is built.** Pass a `Signal` as `text_signal=` to bind the label text, or set `checkbox.label` (`toggle_button.text`) at any time; setting it also updates a bound signal. Previously the label was fixed at construction. ([#597](https://github.com/israel-dryer/bootstack/issues/597))
+
+### Deprecated
+
+- **`textsignal=` is renamed `text_signal=`**, matching the library's other multi-word names. This applies to `Button`, `CodeEditor`, `Label`, `Badge`, `MenuButton`, `PasswordField`, `PathField`, `SpinnerField`, `TextArea`, `TextField` and `StatusBar.add_text()`; `Form.field_textsignal()` is likewise renamed `Form.field_text_signal()`. The old names still work but emit a `DeprecationWarning` and will be removed in 1.0. Passing both `text_signal=` and `textsignal=` raises a `TypeError`. `Radio` and `RadioToggleButton` already used `text_signal=` and are unchanged.
+
 ### Fixed
 
 - **A check menu item's shortcut now works without an `on_click`.** Previously, a toolbar menu item added with `add_check(..., shortcut=...)` and no `on_click` showed its shortcut, but pressing the key did nothing, so `item.checked` stayed unchanged; only a click toggled it. The shortcut now toggles the item as a click does. A disabled item's shortcut still does nothing. ([#589](https://github.com/israel-dryer/bootstack/issues/589))

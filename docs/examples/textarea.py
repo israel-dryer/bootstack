@@ -44,8 +44,8 @@ with bs.App(title="TextArea Demo", padding=20, gap=16) as app:
     # Reactive binding
     bs.Label("Reactive Binding", font="heading-sm")
     content = bs.Signal("")
-    bs.TextArea(label="Notes", textsignal=content, height=3)
-    bs.Label(textsignal=content, accent="secondary")
+    bs.TextArea(label="Notes", text_signal=content, height=3)
+    bs.Label(text_signal=content, accent="secondary")
 
     # States
     bs.Label("States", font="heading-sm")
@@ -64,13 +64,13 @@ with bs.App(title="TextArea Demo", padding=20, gap=16) as app:
     dirty_sig = bs.Signal("not modified")
     ta2 = bs.TextArea(label="Edit me", height=3)
     ta2.on_input(lambda e: dirty_sig.set("modified" if ta2.is_dirty else "not modified"))
-    bs.Label(textsignal=dirty_sig, accent="secondary")
+    bs.Label(text_signal=dirty_sig, accent="secondary")
 
     # Handling changes
     bs.Label("Handling Changes", font="heading-sm")
     last = bs.Signal("(none)")
     ta3 = bs.TextArea(label="Type and blur to commit", height=3)
     ta3.on_change(lambda e: last.set(f"{len(ta3.value)} chars"))
-    bs.Label(textsignal=last, accent="secondary")
+    bs.Label(text_signal=last, accent="secondary")
 
 app.run()

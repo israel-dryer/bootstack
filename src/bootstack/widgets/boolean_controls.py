@@ -31,6 +31,7 @@ class _BooleanControlBase(PublicWidgetBase):
         label: str = "",
         *,
         signal: "Signal | None" = None,
+        text_signal: "Signal[str] | None" = None,
         value: Any = None,
         checked_value: Any = True,
         unchecked_value: Any = False,
@@ -62,6 +63,8 @@ class _BooleanControlBase(PublicWidgetBase):
         internal_kwargs: dict[str, Any] = {}
         if label:
             internal_kwargs["text"] = label
+        if text_signal is not None:
+            internal_kwargs["textsignal"] = text_signal
         if signal is not None:
             internal_kwargs["signal"] = signal
         if checked_value is not True:
@@ -175,6 +178,19 @@ class _BooleanControlBase(PublicWidgetBase):
         """The reactive `Signal` linked to this control."""
         return self._internal.signal
 
+    def _get_label_text(self) -> str:
+        # cget('text') stays synced from a bound text signal, so it is live either way.
+        return str(self._internal.cget("text"))
+
+    def _set_label_text(self, value: str) -> None:
+        # A bound text signal owns the text and the option would be ignored;
+        # write through it instead, which also updates the signal.
+        textvar = getattr(self._internal, "_textvariable", None)
+        if textvar is not None:
+            textvar.set(value)
+        else:
+            self._internal.configure(text=value)
+
     @property
     def disabled(self) -> bool:
         """Whether the control is non-interactive."""
@@ -255,6 +271,9 @@ class Checkbox(_BooleanControlBase):
         label: Label text displayed beside the checkbox.
         signal: Reactive `Signal` controlling the checked state. When
             provided, `value=` is ignored — seed the Signal directly.
+        text_signal: Reactive `Signal[str]` bound to the label text. Updates
+            the label live as the signal changes, and setting `label` writes
+            back to it.
         value: Initial value. Ignored when `signal=` is passed.
         checked_value: Value representing the checked state. Defaults to
             `True`.
@@ -293,6 +312,7 @@ class Checkbox(_BooleanControlBase):
         label: str = "",
         *,
         signal: "Signal | None" = None,
+        text_signal: "Signal[str] | None" = None,
         value: Any = None,
         checked_value: Any = True,
         unchecked_value: Any = False,
@@ -319,6 +339,7 @@ class Checkbox(_BooleanControlBase):
         super().__init__(
             label,
             signal=signal,
+            text_signal=text_signal,
             value=value,
             checked_value=checked_value,
             unchecked_value=unchecked_value,
@@ -331,6 +352,16 @@ class Checkbox(_BooleanControlBase):
             **kwargs,
         )
 
+    @property
+    def label(self) -> str:
+        """The label text shown beside the checkbox."""
+        return self._get_label_text()
+
+    @label.setter
+    def label(self, value: str) -> None:
+        self._set_label_text(value)
+
+
 
 class Switch(_BooleanControlBase):
     """A toggle switch — on or off.
@@ -342,6 +373,9 @@ class Switch(_BooleanControlBase):
         label: Label text displayed beside the switch.
         signal: Reactive `Signal` controlling the on/off state. When
             provided, `value=` is ignored — seed the Signal directly.
+        text_signal: Reactive `Signal[str]` bound to the label text. Updates
+            the label live as the signal changes, and setting `label` writes
+            back to it.
         value: Initial value. Ignored when `signal=` is passed.
         checked_value: Value representing the on state. Defaults to
             `True`.
@@ -366,6 +400,7 @@ class Switch(_BooleanControlBase):
         label: str = "",
         *,
         signal: "Signal | None" = None,
+        text_signal: "Signal[str] | None" = None,
         value: Any = None,
         checked_value: Any = True,
         unchecked_value: Any = False,
@@ -378,6 +413,7 @@ class Switch(_BooleanControlBase):
         super().__init__(
             label,
             signal=signal,
+            text_signal=text_signal,
             value=value,
             checked_value=checked_value,
             unchecked_value=unchecked_value,
@@ -387,6 +423,16 @@ class Switch(_BooleanControlBase):
             parent=parent,
             **kwargs,
         )
+
+    @property
+    def label(self) -> str:
+        """The label text shown beside the switch."""
+        return self._get_label_text()
+
+    @label.setter
+    def label(self, value: str) -> None:
+        self._set_label_text(value)
+
 
 
 class ToggleButton(_BooleanControlBase):
@@ -399,6 +445,9 @@ class ToggleButton(_BooleanControlBase):
         text: Button text.
         signal: Reactive `Signal` controlling the pressed state. When
             provided, `value=` is ignored — seed the Signal directly.
+        text_signal: Reactive `Signal[str]` bound to the button text. Updates
+            the text live as the signal changes, and setting `text` writes
+            back to it.
         value: Initial value. Ignored when `signal=` is passed.
         checked_value: Value representing the pressed/active state. Defaults
             to `True`.
@@ -436,6 +485,7 @@ class ToggleButton(_BooleanControlBase):
         text: str = "",
         *,
         signal: "Signal | None" = None,
+        text_signal: "Signal[str] | None" = None,
         value: Any = None,
         checked_value: Any = True,
         unchecked_value: Any = False,
@@ -468,6 +518,7 @@ class ToggleButton(_BooleanControlBase):
         super().__init__(
             text,
             signal=signal,
+            text_signal=text_signal,
             value=value,
             checked_value=checked_value,
             unchecked_value=unchecked_value,
@@ -478,6 +529,15 @@ class ToggleButton(_BooleanControlBase):
             parent=parent,
             **kwargs,
         )
+
+    @property
+    def text(self) -> str:
+        """The button text."""
+        return self._get_label_text()
+
+    @text.setter
+    def text(self, value: str) -> None:
+        self._set_label_text(value)
 
 
 register_widget_events(Checkbox, _BOOLEAN_EVENTS)

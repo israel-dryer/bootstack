@@ -124,15 +124,15 @@ drives several widgets — a live preview, a summary label, a dependent control 
 bind it to a :class:`~bootstack.Signal` instead. Every widget bound to the same
 signal updates together, in both directions.
 
-Text-bearing fields use `textsignal=`; everything with a typed value uses
+Text-bearing fields use `text_signal=`; everything with a typed value uses
 `signal=`:
 
 .. code-block:: python
 
    with bs.App(title="Live preview", padding=16, gap=8) as app:
        name = bs.Signal("World")
-       bs.TextField(textsignal=name, placeholder="Type a name…")
-       bs.Label(textsignal=name, font="heading-md", accent="primary")
+       bs.TextField(text_signal=name, placeholder="Type a name…")
+       bs.Label(text_signal=name, font="heading-md", accent="primary")
 
    app.run()
 
@@ -146,7 +146,7 @@ formatted text:
 
    count = bs.Signal(0)
    bs.NumberField(signal=count, min_value=0)
-   bs.Label(textsignal=count.map(lambda n: f"{n} items"))   # derived label
+   bs.Label(text_signal=count.map(lambda n: f"{n} items"))   # derived label
 
    day = bs.Signal(date.today())
    bs.DateField(signal=day)

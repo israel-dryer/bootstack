@@ -17,7 +17,7 @@ Usage
 
 A label is static, display-only text — pass the text as the first argument, then
 shape it with a ``font=`` token, an ``icon=``, and an ``accent=`` color. Bind a
-:class:`Signal <bootstack.Signal>` with ``textsignal=`` to update it live.
+:class:`Signal <bootstack.Signal>` with ``text_signal=`` to update it live.
 
 Font tokens
 ~~~~~~~~~~~
@@ -105,7 +105,7 @@ Set ``wrap_width=`` (in pixels) to enable multi-line wrapping.
 Reactive text
 ~~~~~~~~~~~~~
 
-Bind a ``Signal[str]`` to ``textsignal=`` so the label updates automatically.
+Bind a ``Signal[str]`` to ``text_signal=`` so the label updates automatically.
 
 .. code-block:: python
 
@@ -113,7 +113,7 @@ Bind a ``Signal[str]`` to ``textsignal=`` so the label updates automatically.
    count_text = bs.Signal("Count: 0")
    count.subscribe(lambda v: count_text.set(f"Count: {v}"))
 
-   bs.Label(textsignal=count_text, font="heading-md", accent="primary")
+   bs.Label(text_signal=count_text, font="heading-md", accent="primary")
    bs.Button("+1", on_click=lambda: count.set(count() + 1))
 
 Widget sizing

@@ -68,7 +68,7 @@ small bundle:
 
    def search_box(placeholder="Search..."):
        query = bs.Signal("")
-       bs.TextField(textsignal=query, placeholder=placeholder)
+       bs.TextField(text_signal=query, placeholder=placeholder)
        return query
 
    with bs.App() as app:

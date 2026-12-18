@@ -125,9 +125,10 @@ class NumberField(ValueSignalMixin, FieldAddonMixin, PublicWidgetBase):
     ) -> None:
         self._parent = self._resolve_parent(parent)
         # Must stay ABOVE the split, which rejects leftovers generically.
-        if "textsignal" in kwargs:
+        bad = next((k for k in ("text_signal", "textsignal") if k in kwargs), None)
+        if bad:
             raise TypeError(
-                "NumberField does not accept 'textsignal=' — a number field binds "
+                f"NumberField does not accept '{bad}=' — a number field binds "
                 "its numeric value. Use signal= with a number-typed Signal "
                 "(e.g. Signal(0) or Signal(0.0))."
             )

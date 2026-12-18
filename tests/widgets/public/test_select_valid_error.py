@@ -75,7 +75,7 @@ def test_select_signals_are_the_entry_s_own_objects(app):
 def test_select_error_binds_to_a_label(app):
     """The reporter's actual use case: surface the message somewhere."""
     sel = _select(app)
-    label = bs.Label(textsignal=sel.error)
+    label = bs.Label(text_signal=sel.error)
 
     sel.value = None
     sel.validate()

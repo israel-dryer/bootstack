@@ -3,6 +3,7 @@ from __future__ import annotations
 import tkinter
 from typing import overload, Any, Callable, TYPE_CHECKING
 
+from bootstack._core.compat import renamed_kwarg
 from bootstack.widgets._impl.composites.passwordentry import PasswordEntry as _InternalPasswordEntry
 from bootstack.widgets._core.base import PublicWidgetBase
 from bootstack.widgets._core.events import register_widget_events
@@ -36,7 +37,7 @@ class PasswordField(FieldAddonMixin, PublicWidgetBase):
     Args:
         value: Initial password value (displayed masked).
         placeholder: Ghost text shown when the field is empty and unfocused.
-        textsignal: Reactive `Signal[str]` bound to the field text. The
+        text_signal: Reactive `Signal[str]` bound to the field text. The
             field value and signal stay in sync automatically.
         label: Label displayed above the field.
         message: Hint or helper text displayed below the field.
@@ -65,7 +66,7 @@ class PasswordField(FieldAddonMixin, PublicWidgetBase):
         value: str = "",
         *,
         placeholder: str | None = None,
-        textsignal: "Signal[str] | None" = None,
+        text_signal: "Signal[str] | None" = None,
         label: str | None = None,
         message: str | None = None,
         required: bool = False,
@@ -80,6 +81,7 @@ class PasswordField(FieldAddonMixin, PublicWidgetBase):
         **kwargs: Any,
     ) -> None:
         self._parent = self._resolve_parent(parent)
+        text_signal = renamed_kwarg(kwargs, "textsignal", "text_signal", text_signal, type(self).__name__)
         layout_kw = self._split_layout_kwargs(kwargs)
         tk_master = self._parent._child_master() if self._parent else None
 
@@ -93,8 +95,8 @@ class PasswordField(FieldAddonMixin, PublicWidgetBase):
             internal_kwargs["value"] = value
         if placeholder is not None:
             internal_kwargs["placeholder"] = placeholder
-        if textsignal is not None:
-            internal_kwargs["textsignal"] = textsignal
+        if text_signal is not None:
+            internal_kwargs["textsignal"] = text_signal
         if label is not None:
             internal_kwargs["label"] = label
         if message is not None:

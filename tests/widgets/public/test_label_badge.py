@@ -74,7 +74,7 @@ def test_label_text_signal(app_ctx):
     from bootstack.widgets import Label
     from bootstack.signals import Signal
     sig = Signal("initial")
-    lbl = Label(textsignal=sig)
+    lbl = Label(text_signal=sig)
     assert lbl.text == "initial"
     sig.set("updated")
     assert lbl.text == "updated"

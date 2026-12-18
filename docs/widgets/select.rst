@@ -75,7 +75,7 @@ bind the error straight to a label and it keeps itself in sync:
 
 .. code-block:: python
 
-   bs.Label(textsignal=country.error, accent="danger")   # shows and clears itself
+   bs.Label(text_signal=country.error, accent="danger")   # shows and clears itself
 
 With ``allow_custom_values=True`` the user may also *type* a value of their own.
 

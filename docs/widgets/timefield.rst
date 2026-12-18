@@ -104,7 +104,7 @@ initial value.
 
    # Derive a text signal for display
    time_text = time_sig.map(lambda t: t.strftime("%I:%M %p") if t else "")
-   bs.Label(textsignal=time_text, accent="secondary")
+   bs.Label(text_signal=time_text, accent="secondary")
 
 Handling changes
 ~~~~~~~~~~~~~~~~
@@ -154,7 +154,7 @@ the error straight to a label and it keeps itself in sync:
 
 .. code-block:: python
 
-   bs.Label(textsignal=field.error, accent="danger")   # shows and clears itself
+   bs.Label(text_signal=field.error, accent="danger")   # shows and clears itself
 
 .. note::
 

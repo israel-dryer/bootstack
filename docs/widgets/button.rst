@@ -197,7 +197,7 @@ Disabled state
 Reactive text
 ~~~~~~~~~~~~~
 
-Bind a ``Signal[str]`` to ``textsignal=`` so the button text updates
+Bind a ``Signal[str]`` to ``text_signal=`` so the button text updates
 automatically.
 
 .. code-block:: python
@@ -207,7 +207,7 @@ automatically.
 
    running.subscribe(lambda v: btn_text.set("Stop" if v else "Start"))
 
-   bs.Button(textsignal=btn_text, accent="primary",
+   bs.Button(text_signal=btn_text, accent="primary",
              on_click=lambda: running.set(not running()))
 
    # Or set directly via the .text property

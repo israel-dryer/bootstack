@@ -204,7 +204,7 @@ def test_clear_empties_a_bound_text_signal_to_the_empty_string(app):
     promised. "Nullable" would have promised `None` and been unable to deliver.
     """
     sig = bs.Signal("hello", allow_empty=True)
-    bs.TextField(textsignal=sig, parent=app)
+    bs.TextField(text_signal=sig, parent=app)
     app.tk.update()
     seen: list = []
     sig.subscribe(lambda v: seen.append(v))
@@ -241,7 +241,7 @@ def test_set_none_normalizes_to_the_signals_empty(app):
     assert typed() is None
 
     text = bs.Signal("hello", allow_empty=True)
-    bs.TextField(textsignal=text, parent=app)
+    bs.TextField(text_signal=text, parent=app)
     app.tk.update()
     text.set(None)
     assert text() == ""
@@ -267,7 +267,7 @@ def test_clear_still_needs_the_declaration(app):
         bs.Signal(date(2024, 5, 5)).clear()
 
     realized = bs.Signal("hello")
-    field = bs.TextField(textsignal=realized, parent=app)
+    field = bs.TextField(text_signal=realized, parent=app)
     app.tk.update()
     assert realized._var is not None, "precondition: the binding realized it"
 
@@ -457,7 +457,7 @@ def test_an_empty_text_signal_clears_the_widget_it_backs(app):
     unrelated to emptiness (it lags a non-empty write identically).
     """
     sig = bs.Signal("hello", allow_empty=True)
-    field = bs.TextField(textsignal=sig, parent=app)
+    field = bs.TextField(text_signal=sig, parent=app)
     app.tk.update()
     entry = field._entry_widget()
     assert entry.get() == "hello"
@@ -477,7 +477,7 @@ def test_an_empty_text_signal_renders_blank_not_the_word_none(app):
     the thing a user would see.
     """
     sig = bs.Signal(None, allow_empty=True, dtype=str)
-    bs.Label(textsignal=sig, parent=app)
+    bs.Label(text_signal=sig, parent=app)
     app.tk.update()
 
     assert _var_contents(app, sig) == ""

@@ -43,7 +43,7 @@ def test_text_get_set_unbound(app):
 
 def test_text_get_set_with_textsignal(app):
     sig = bs.Signal("Initial")
-    b = bs.Button(textsignal=sig)
+    b = bs.Button(text_signal=sig)
     assert b.text == "Initial"
 
     # Setting .text writes through the bound variable and keeps the signal in sync.

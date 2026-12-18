@@ -25,7 +25,7 @@ Inputs
 ------
 
 Text, number, path, date/time, and slider inputs. Most bind to a ``signal=`` /
-``textsignal=`` and support validation ``rules=``.
+``text_signal=`` and support validation ``rules=``.
 
 .. autosummary::
    :nosignatures:

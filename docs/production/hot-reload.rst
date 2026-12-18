@@ -45,7 +45,7 @@ Hot reload is built around a single, visible boundary in your source:
    query = bs.Signal("")                          # stable — value survives reloads
 
    with bs.App(title="Notes") as app:             # the body reloads on save
-       bs.TextField(textsignal=query, placeholder="Search...")
+       bs.TextField(text_signal=query, placeholder="Search...")
        bs.DataTable(data_source=notes)
 
    app.run()

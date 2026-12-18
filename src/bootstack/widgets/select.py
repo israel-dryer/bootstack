@@ -124,9 +124,10 @@ class Select(ValueSignalMixin, FieldAddonMixin, PublicWidgetBase):
     ) -> None:
         self._parent = self._resolve_parent(parent)
         # Must stay ABOVE the split, which rejects leftovers generically.
-        if "textsignal" in kwargs:
+        bad = next((k for k in ("text_signal", "textsignal") if k in kwargs), None)
+        if bad:
             raise TypeError(
-                "Select does not accept 'textsignal=' — a select binds the "
+                f"Select does not accept '{bad}=' — a select binds the "
                 "option's value, not the label shown for it. Use signal= with a "
                 "Signal seeded from an option's value (e.g. Signal('2'))."
             )
