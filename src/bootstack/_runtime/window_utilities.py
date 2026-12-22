@@ -418,7 +418,6 @@ class WindowPositioning:
     def _get_anchor_coordinates(
         widget: tkinter.Misc,
         anchor: AnchorPoint = 'nw',
-        use_requested_size: bool = True
     ) -> Tuple[int, int]:
         """Calculate screen coordinates for an anchor point on a widget.
 
@@ -430,7 +429,6 @@ class WindowPositioning:
         Args:
             widget: Widget to get anchor coordinates for.
             anchor: Which point on the widget to return coordinates for.
-            use_requested_size: If True, uses requested size; otherwise actual size.
 
         Returns:
             Tuple of (x, y) screen coordinates for the anchor point.
@@ -442,12 +440,12 @@ class WindowPositioning:
         y = widget.winfo_rooty()
 
         # Get widget dimensions
-        if use_requested_size:
-            width = widget.winfo_reqwidth()
-            height = widget.winfo_reqheight()
-        else:
+        if widget.winfo_ismapped():
             width = widget.winfo_width()
             height = widget.winfo_height()
+        else:
+            # Not on screen yet, so it has no real size to read.
+            width, height = WindowPositioning._window_size(widget)
 
         # Calculate anchor position using tkinter convention
         if anchor == 'nw':
@@ -712,10 +710,10 @@ class WindowPositioning:
                 parent, anchor_point
             )
         else:
-            # Assume it's a widget — use actual rendered size, not minimum requested
+            # Assume it's a widget
             anchor_to.update_idletasks()
             anchor_x, anchor_y = WindowPositioning._get_anchor_coordinates(
-                anchor_to, anchor_point, use_requested_size=False
+                anchor_to, anchor_point
             )
 
         # Calculate window position based on window_point
