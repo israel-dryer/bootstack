@@ -357,16 +357,6 @@ class DateEntry(Field):
 
         self._active_date_dialog = dialog
 
-        def _on_result(payload):
-            result = payload.get('result') if isinstance(payload, dict) else payload
-            if self._selection_mode == "range":
-                if isinstance(result, tuple) and len(result) == 2:
-                    self._apply_picked(result)
-            else:
-                if isinstance(result, (date, datetime)):
-                    self._apply_picked(result)
-
-        dialog.on_result(lambda x: _on_result(x))
         dialog.show(
             anchor_to=self._field,
             anchor_point='se',
@@ -387,7 +377,8 @@ class DateEntry(Field):
         if not cleared:
             self._active_date_dialog = None
 
-        # Fallback: ensure value is applied after modal dialog closes.
+        # Read the result here rather than through `on_result`: that binds on the
+        # shared window, so the handler would also receive other fields' picks.
         selected = dialog.result
         if self._selection_mode == "range":
             if isinstance(selected, tuple) and len(selected) == 2:

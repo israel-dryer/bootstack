@@ -9,8 +9,8 @@ consumer missed the selection: `on_change` handlers, a bound `Signal` (which
 Range mode was already correct — `_set_range` emits its own event — so only
 single-selection mode was affected.
 
-These drive `_apply_picked`, the seam both picker call sites in
-`_show_date_picker` funnel through, since the dialog itself needs a user
+These drive `_apply_picked`, the seam `_show_date_picker` applies a pick
+through, since the dialog itself needs a user
 gesture.
 
 Filed from discussion #386.
@@ -137,9 +137,8 @@ def test_show_date_picker_emits_the_change(app, monkeypatch):
     """Drive `_show_date_picker` itself, with the dialog stubbed out.
 
     The tests above exercise `_apply_picked` directly, so they would still
-    pass if the picker stopped calling it. This one runs the actual method —
-    both the dialog-result callback and the post-show fallback — and so fails
-    if either call site regresses to a plain `value` assignment.
+    pass if the picker stopped calling it. This one runs the actual method,
+    and so fails if it regresses to a plain `value` assignment.
     """
     import bootstack.dialogs._impl.datedialog as datedialog_mod
 
@@ -148,14 +147,9 @@ def test_show_date_picker_emits_the_change(app, monkeypatch):
     class _StubDateDialog:
         def __init__(self, **kwargs):
             self.result = picked
-            self._handler = None
-
-        def on_result(self, handler):
-            self._handler = handler
 
         def show(self, **kwargs):
-            if self._handler is not None:
-                self._handler({"result": self.result})
+            pass
 
     monkeypatch.setattr(datedialog_mod, "DateDialog", _StubDateDialog)
 
@@ -168,8 +162,31 @@ def test_show_date_picker_emits_the_change(app, monkeypatch):
     app._tk_root.update_idletasks()
 
     assert field.value == picked
-    # Exactly once, despite the callback and the fallback both applying it.
     assert seen == [picked]
+
+
+# --- A pick reaches only its own field (#602) ---------------------------
+
+def test_a_pick_does_not_reach_another_field(shown_app, monkeypatch):
+    """Dialog results are announced on the shared window, so a listener left
+    over from one field's picker would also receive the next field's pick."""
+    from bootstack.dialogs._impl.datedialog import DateDialog
+
+    picks = [date(2026, 12, 10), date(2024, 4, 5)]
+    monkeypatch.setattr(DateDialog, "show", lambda self, **kw: self._confirm(picks.pop(0)))
+
+    start = bs.DateField(value=date(2024, 4, 23))
+    end = bs.DateField(value=date(2026, 12, 21))
+    shown_app._tk_root.update()
+
+    end._internal._show_date_picker()
+    shown_app._tk_root.update()
+    assert end.value == date(2026, 12, 10), "precondition: the first pick was applied"
+
+    start._internal._show_date_picker()
+    shown_app._tk_root.update()
+    assert start.value == date(2024, 4, 5)
+    assert end.value == date(2026, 12, 10)
 
 
 # --- Form change tracking sees it ---------------------------------------
