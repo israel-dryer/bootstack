@@ -18,7 +18,8 @@ from bootstack.i18n import MessageCatalog
 from bootstack.dialogs._impl.datedialog import DateDialog
 from bootstack.events import Subscription
 from bootstack.dialogs._impl.dialog import (
-    DIALOG_RESULT, Dialog, DialogButton, emit_dialog_result, result_target,
+    DIALOG_RESULT, Dialog, DialogButton, emit_dialog_result, resolve_dialog_parent,
+    result_target,
 )
 from bootstack.dialogs._impl.fontdialog import FontDialog
 from bootstack.dialogs._impl.message import MessageBox
@@ -78,7 +79,7 @@ class QueryDialog:
         self._value_format = value_format
         self._increment = increment
         self._entry_widget: Optional[EntryWidget] = None
-        self._master = master
+        self._master = resolve_dialog_parent(master)
 
         # Create the underlying dialog with inline button specifications
         self._dialog = Dialog(

@@ -16,8 +16,8 @@ from bootstack.widgets._impl.primitives import Frame
 from bootstack.constants import BOTH, YES
 from bootstack.events import Subscription
 from bootstack.dialogs._impl.dialog import (
-    DIALOG_RESULT, Dialog, DialogButton, capture_grab, emit_dialog_result, restore_grab,
-    result_target,
+    DIALOG_RESULT, Dialog, DialogButton, capture_grab, emit_dialog_result, resolve_dialog_parent,
+    restore_grab, result_target,
 )
 from bootstack._runtime.window_utilities import AnchorPoint
 from bootstack.widgets._impl.composites.calendar import Calendar
@@ -255,7 +255,7 @@ class DateDialog:
             start_date: Initial range start date (range mode only).
             end_date: Initial range end date (range mode only).
         """
-        self._master = master
+        self._master = resolve_dialog_parent(master)
         self._first_weekday = first_weekday
         self._initial_date = initial_date or datetime.today().date()
         self._accent = accent or 'primary'

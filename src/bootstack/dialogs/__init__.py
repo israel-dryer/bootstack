@@ -4,7 +4,9 @@ import textwrap
 from datetime import date
 from typing import TYPE_CHECKING, Any, Callable, Iterable, Literal, Mapping, Sequence
 
-from bootstack.dialogs._impl.dialog import Dialog, DialogButton, ButtonSpec, ButtonRole
+from bootstack.dialogs._impl.dialog import (
+    Dialog, DialogButton, ButtonSpec, ButtonRole, resolve_dialog_parent as _resolve_dialog_parent,
+)
 from bootstack.dialogs._impl.query import QueryBox as _QueryBox
 from bootstack.dialogs._impl.formdialog import FormDialog as _InternalFormDialog
 from bootstack.dialogs._impl.datedialog import DateDialog as _DateDialog
@@ -344,7 +346,7 @@ def ask_date(
         first_weekday=first_weekday,
         disabled_dates=disabled_dates,
     )
-    dlg.show()
+    dlg.show(anchor_to=_resolve_dialog_parent(parent))
     return dlg.result
 
 
@@ -386,7 +388,7 @@ def ask_date_range(
         first_weekday=first_weekday,
         disabled_dates=disabled_dates,
     )
-    dlg.show()
+    dlg.show(anchor_to=_resolve_dialog_parent(parent))
     return dlg.result
 
 
@@ -834,7 +836,7 @@ def _run_file_dialog(_name: str, parent: Any, **options: Any) -> Any:
     from tkinter import filedialog
 
     opts = {k: v for k, v in options.items() if v not in (None, "")}
-    master = parent if parent is not None else tkinter._default_root
+    master = _resolve_dialog_parent(parent) or tkinter._default_root
     if master is not None:
         opts["parent"] = master
     return getattr(filedialog, _name)(**opts)

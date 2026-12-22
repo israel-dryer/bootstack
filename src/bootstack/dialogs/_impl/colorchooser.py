@@ -17,7 +17,7 @@ from bootstack.style import utility as colorutils
 from bootstack.style.utility import HUE, LUM, SAT
 from bootstack.events import Subscription
 from bootstack.dialogs._impl.dialog import (
-    DIALOG_RESULT, Dialog, emit_dialog_result, result_target,
+    DIALOG_RESULT, Dialog, emit_dialog_result, resolve_dialog_parent, result_target,
 )
 from bootstack.i18n import MessageCatalog
 from bootstack._runtime import utility
@@ -496,7 +496,7 @@ class ColorChooserDialog:
             title: str = "color.chooser",
             initial_color: Optional[str] = None,
     ) -> None:
-        self._master = master
+        self._master = resolve_dialog_parent(master)
         self._title = title
         self._initial_color = initial_color
         self.result: Optional[ColorChoice] = None
