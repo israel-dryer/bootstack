@@ -8,6 +8,12 @@ and from 0.1.0 onward the project adheres to
 
 <!-- release-notes-start -->
 
+## [Unreleased]
+
+### Fixed
+
+- **Picking a date no longer changes other `DateField`s in the same window.** Previously, once a field's calendar had been opened, that field also took every date later picked in any other `DateField` in the window, and fired its own `on_change`, so two independent fields ended up with the same date. Typed dates were not affected. Range fields affected each other in the same way. This began in 0.2.1. ([#602](https://github.com/israel-dryer/bootstack/issues/602))
+
 ## [0.5.0] — Dynamic labels, text_signal and modal dialog fixes
 
 ### Added
