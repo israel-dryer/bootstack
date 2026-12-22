@@ -13,6 +13,8 @@ and from 0.1.0 onward the project adheres to
 ### Fixed
 
 - **Picking a date no longer changes other `DateField`s in the same window.** Previously, once a field's calendar had been opened, that field also took every date later picked in any other `DateField` in the window, and fired its own `on_change`, so two independent fields ended up with the same date. Typed dates were not affected. Range fields affected each other in the same way. This began in 0.2.1. ([#602](https://github.com/israel-dryer/bootstack/issues/602))
+- **A required range `DateField` now validates when a range is set.** Previously a `DateField(selection_mode="range", required=True)` always failed `validate()`, and validation in a `Form`, even with a valid range chosen, and a validation rule added to a range field received `None` instead of the range. Rules now receive the `(start, end)` tuple. ([#606](https://github.com/israel-dryer/bootstack/issues/606))
+- **Setting a range on a `DateField` no longer freezes the app.** Previously, choosing a range from the calendar, assigning `value`, creating the field with `range_start=` and `range_end=`, or validating it could each take about a second. ([#606](https://github.com/israel-dryer/bootstack/issues/606))
 
 ## [0.5.0] — Dynamic labels, text_signal and modal dialog fixes
 

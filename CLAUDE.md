@@ -66,7 +66,7 @@ The `PLAN.md`/`REVIEW.md` session-boundary sequence is **retired**. A plan is wr
 
 ## Current state
 
-### ★ START HERE — next: #602, then the rest of the `0.5.x — Patch line`
+### ★ START HERE — next: #606, then the rest of the `0.5.x — Patch line`
 
 **Released: `0.5.0` (2026-12-18)** — *Dynamic labels, text_signal and modal dialog fixes* (#588, #589, #590, #594, #597 + the `textsignal=` → `text_signal=` rename), verified 11/11 by `development/verify_release.py 0.5.0`. All five issues closed. History of every release is in the archive.
 
@@ -80,7 +80,7 @@ The `PLAN.md`/`REVIEW.md` session-boundary sequence is **retired**. A plan is wr
 |---|---|
 | `main` | `45b91704` (2026-12-18, `Release 0.5.0`, tagged `v0.5.0`). Verify with `git rev-parse origin/main` |
 | branches | `main` only on the remote (2026-12-18) |
-| next release | `0.5.1` (patch) — #602 is on `fix/602-datefield-picker-crosstalk`; #599, #601, #552 and #603 are open on the patch line |
+| next release | `0.5.1` (patch) — #602 merged (PR #605); #606 is on `fix/606-range-datefield-value`; #599, #601, #552, #603 and #607 are open on the patch line |
 | CI | `ci.yml`: `headless`, `tests` (ubuntu + windows matrix), `tests-uv`, `docs`. **No macOS leg** (#452). All jobs green on PR #600 (2026-12-18) |
 | `tests-uv` | Windows, uv-managed Python — **a different Tk from every other leg**, which is the whole point. First real run 2026-09-16, green. ⚠ `--python-preference only-managed` is load-bearing: without it uv may resolve the `setup-python` interpreter and the leg goes green having re-tested Tk 8.6.15 |
 | suite, Windows | CI, windows-latest py3.13: **`1762 / 22`, 35 legs** — 2026-09-16 at `65523dbb`. Local `py -3.12`: `1867 / 23`, 40 legs — 2026-11-30 at `d31c42bb` (`v0.4.10` minus the release commits). ⚠ **The two populations differ by 25 and nobody has explained why** — do not read one as a regression against the other |
@@ -96,12 +96,13 @@ The `PLAN.md`/`REVIEW.md` session-boundary sequence is **retired**. A plan is wr
 
 ### `0.5.x — Patch line` (fixes only)
 
-- **#602 — fixed on its branch, not yet released:** a pick in one `DateField` reached every other field whose picker had been opened (since 0.2.1). `on_result` binds on the shared window; the picker now reads `dialog.result` instead.
+- **#602 — merged (PR #605), not yet released:** a pick in one `DateField` reached every other field whose picker had been opened (since 0.2.1). `on_result` binds on the shared window; the picker now reads `dialog.result` instead.
 - **#552** — toolbar menu ITEMS keep the old language after a runtime locale change; the menu title re-translates. Reproduced on Windows 2026-12-21. The native macOS menu translates at build too — check it.
 - **#603** — `parent=<public widget or App>` raises `AttributeError` in all 12 dialog entry points measured; only `app.tk` works. File dialogs, `FilterDialog`, `Window` and `AppShell` parents unmeasured.
 - **#601** — on aqua a `Select` in a modal dialog ignores mouse clicks on its options (keyboard works): the dialog's local grab drops pointer events to the pop-up toplevel. Pre-existing (same at `3963ad64`); a grab-released control picks. Likely fix: move the grab to the pop-up while open, `capture_grab`/`restore_grab` back on close (Tk's combobox does this) — but that replaces the root `<Button-1>` click-outside detection and meets #594's X11 path, so real-click checks on all three platforms. Searchable Select untested.
 - **#599:** DataTable has no usable horizontal scroll when columns overflow (Shift+wheel moves ~1 px/notch on Windows; `show_hscrollbar` is internal-only). A bug fix, not new surface — make the existing route work; adding a public `show_hscrollbar=` would need a minor. The wheel step differs per windowing system: measure on all three.
-- **Range `DateField`, unfiled, found testing #602 (2026-12-21):** the entry parses its own "a - b" display text as ONE date. It never can, so `dateparser` tries every language: 0.7-1.5 s per range set, per `validate()` and per construction with `range_start`/`range_end`. The set stall dates from #482 (0.4.1). Same cause: a `required=True` range field fails `validate()` with a range set. The entry must take its value from `_range_value` in range mode; skipping `_reparse` in a prototype brought a set under 1 ms.
+- **#606 — fixed on its branch, not yet released:** a range `DateField` parsed its own "a - b" text as one date, so `required` always failed and each set/validate took ~1 s. In range mode the entry now validates `_range_value` and never parses.
+- **#607** — a range `DateField`'s text does not reformat on a locale change (the entry holds no value to reformat). Take it with #552.
 - **Unfiled notes.** Found fixing #579: each themed menu rebuild leaks one trace on a check item's variable (with or without a shortcut); a click on a command row's shortcut label does nothing. Noted in the 0.4.10 review: `ensure_on_screen` falls back to `screeninfo`'s FIRST monitor rather than the primary; a destroyed toolbar's menus stay in the macOS native bar. Left out of #533: a `Label()` built with no text, then given text, then an icon still shows only the icon — unfiled. On macOS with Stage Manager on, an App `position=` left of its strip opens at x≈221 — the OS's doing. #422, #447 and #469 were closed as not planned; #469 is to be revisited only if the misdelivery becomes visible in a real app. A boolean control's constructor `on_change=` is called with NO arguments while `.on_change(handler)` passes the `ChangeEvent` (found 2026-12-18; unchanged from 0.4.10).
 - **Not filed, found while fixing #207:** `bs.ContextMenu(tree)` never *opens* on a `Tree` row right-click (`TreeItem._on_right_click` breaks first; `Tree.set_context_menu()` is the supported path and works), and every `ContextMenu.add_item` raises a background `TclError: unknown color name ""` that Python never sees — a test asserting an empty `bgerror` around a menu build fails on it.
 

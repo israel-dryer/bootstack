@@ -151,6 +151,11 @@ class DateEntry(Field):
             self._entry.state(['readonly'])
             self._field.state(['!disabled'])
 
+            # The entry only displays the range; its text is not parseable as a
+            # date, so it must neither derive a value from it nor validate it.
+            self._entry._reparse = lambda: False
+            self._entry._get_validation_value = lambda: self._range_value
+
             # Seed initial range
             s = self._coerce_date(start_date)
             e = self._coerce_date(end_date)
