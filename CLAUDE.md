@@ -96,6 +96,7 @@ The `PLAN.md`/`REVIEW.md` session-boundary sequence is **retired**. A plan is wr
 
 ### `0.5.x — Patch line` (fixes only)
 
+- **Ask the maintainer first (deferred 2026-12-22):** reopen #479 and put it on this line? (closed on GitHub, still leaks); comment on #602 and #552 that the fix shipped in 0.5.1? Then start #599.
 - **Local flake, not a regression:** `test_app_config.py` fails about 8 runs in 12 on Windows, on `main` too (2026-12-22): Tk cannot read a random one of its own `.tcl` files at startup. 120 plain `tkinter.Tk()` cycles: 0 failures. Cause unknown.
 - **#601** — on aqua a `Select` in a modal dialog ignores mouse clicks on its options (keyboard works): the dialog's local grab drops pointer events to the pop-up toplevel. Pre-existing (same at `3963ad64`); a grab-released control picks. Likely fix: move the grab to the pop-up while open, `capture_grab`/`restore_grab` back on close (Tk's combobox does this) — but that replaces the root `<Button-1>` click-outside detection and meets #594's X11 path, so real-click checks on all three platforms. Searchable Select untested.
 - **#599:** DataTable has no usable horizontal scroll when columns overflow (Shift+wheel moves ~1 px/notch on Windows; `show_hscrollbar` is internal-only). A bug fix, not new surface — make the existing route work; adding a public `show_hscrollbar=` would need a minor. The wheel step differs per windowing system: measure on all three.
