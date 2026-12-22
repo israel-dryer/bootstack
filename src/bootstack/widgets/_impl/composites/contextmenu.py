@@ -9,6 +9,7 @@ from tkinter import BooleanVar, IntVar, Misc, StringVar, TclError, Toplevel, Wid
 from typing_extensions import Unpack
 from typing import Any, Callable, Literal
 
+from bootstack._core.localization import bind_locale_refresh
 from bootstack._runtime.window_utilities import AnchorPoint
 from bootstack.widgets.types import WidgetDensity
 
@@ -1226,6 +1227,7 @@ class _NativeContextMenu(CustomConfigMixin):
         # Native tk.Menu (NSMenu on macOS). Text-only by convention — icons
         # are intentionally not rendered on the native backend.
         self._menu = tk.Menu(master, tearoff=0)
+        bind_locale_refresh(self._relabel, owner=self._menu)
 
         # Item tracking by key with insertion order; specs are kept so we
         # can rebuild the menu on insert/move (tk.Menu has no atomic move).
@@ -1563,6 +1565,14 @@ class _NativeContextMenu(CustomConfigMixin):
             self._menu.destroy()
         except TclError:
             pass
+
+    def _relabel(self) -> None:
+        """Re-translate every label in place, keeping each entry's state."""
+        for index, key in enumerate(self._item_order):
+            spec = self._item_specs[key]
+            if spec['type'] != 'separator':
+                self._menu.entryconfigure(
+                    index, label=self._resolve_label(spec.get('text'), spec.get('localize')))
 
     # ----- Internal: full menu rebuild ---------------------------------------
 
