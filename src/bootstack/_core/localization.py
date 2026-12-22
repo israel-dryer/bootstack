@@ -190,23 +190,24 @@ _LOCALE_EVENT = "<<LocaleChanged>>"
 # Don't bind a widget's refresh directly on the window: nothing removes it
 # when the widget is destroyed.
 class _LocaleRefreshers:
-    """The refresh methods one toplevel calls on a locale change."""
+    """The refresh methods the root calls on a locale change."""
 
     def __init__(self, toplevel: Any) -> None:
         self._toplevel = toplevel
-        self._refreshers: dict[int, weakref.WeakMethod] = {}
+        self._refreshers: dict[int, tuple[weakref.WeakMethod, weakref.ref]] = {}
         self._keys = itertools.count()
         self._funcid: str | None = None
 
-    def add(self, refresh: Callable[[], Any]) -> None:
-        """Register `refresh`, a bound method of a widget on this toplevel."""
+    def add(self, refresh: Callable[[], Any], owner: Any) -> None:
+        """Register `refresh`, a bound method that lives as long as `owner`."""
         self._ensure_bound()
         key = next(self._keys)
         refreshers = self._refreshers
         # Drop the entry when the widget is collected, so a window whose
         # locale never changes does not accumulate dead references either.
-        refreshers[key] = weakref.WeakMethod(
-            refresh, lambda _ref: refreshers.pop(key, None)
+        refreshers[key] = (
+            weakref.WeakMethod(refresh, lambda _ref: refreshers.pop(key, None)),
+            weakref.ref(owner),
         )
 
     def _ensure_bound(self) -> None:
@@ -226,11 +227,10 @@ class _LocaleRefreshers:
 
     def _dispatch(self, _event: Any = None) -> None:
         """Call each live widget's refresh, in the order they registered."""
-        for key, ref in list(self._refreshers.items()):
-            refresh = ref()
-            if refresh is None:
+        for key, (ref, owner) in list(self._refreshers.items()):
+            refresh, widget = ref(), owner()
+            if refresh is None or widget is None:
                 continue
-            widget = refresh.__self__
             try:
                 alive = widget.winfo_exists()
             except TclError:
@@ -247,22 +247,26 @@ class _LocaleRefreshers:
                 widget._report_exception()
 
 
-def bind_locale_refresh(refresh: Callable[[], Any]) -> None:
+def bind_locale_refresh(refresh: Callable[[], Any], owner: Any = None) -> None:
     """Call `refresh` on every locale change for as long as its widget exists.
 
-    The locale-change event is generated on the root; `refresh` is called,
-    with no arguments, when the event reaches the toplevel of the widget it is
-    bound to, after the widgets registered before it. A destroyed widget is
-    never called, and registering holds no strong reference to it.
+    `refresh` is called with no arguments, after the ones registered before
+    it. A destroyed widget is never called, and registering holds no strong
+    reference to it.
 
     Args:
-        refresh: A bound method of the widget to refresh.
+        refresh: A bound method, normally of the widget to refresh.
+        owner: The widget whose life bounds the registration, when `refresh`
+            is a method of something that is not a widget.
     """
-    toplevel = refresh.__self__.winfo_toplevel()
-    refreshers = toplevel.__dict__.get("_bs_locale_refreshers")
+    owner = refresh.__self__ if owner is None else owner
+    # On the root, not the widget's own window: the event is generated there
+    # and never reaches a pop-up or a second window.
+    root = owner._root()
+    refreshers = root.__dict__.get("_bs_locale_refreshers")
     if refreshers is None:
-        refreshers = toplevel._bs_locale_refreshers = _LocaleRefreshers(toplevel)
-    refreshers.add(refresh)
+        refreshers = root._bs_locale_refreshers = _LocaleRefreshers(root)
+    refreshers.add(refresh, owner)
 
 
 # =============================================================================

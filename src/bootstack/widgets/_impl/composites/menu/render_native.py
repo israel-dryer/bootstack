@@ -15,6 +15,7 @@ from __future__ import annotations
 import tkinter as tk
 from typing import Any
 
+from bootstack._core.localization import bind_locale_refresh
 from bootstack._runtime.shortcuts import tk_aqua_accelerator
 from bootstack.widgets._impl.composites.menu.model import MenuItem, MenuModel
 
@@ -45,7 +46,10 @@ class NativeMenuBar:
         # Strong refs so Tk variables backing radio items aren't GC'd while the
         # menu holds them (a check item's variable is held by its MenuItem).
         self._var_refs: list[Any] = []
+        # Every labeled entry as rendered: (menu, index, untranslated text).
+        self._labels: list[tuple[tk.Menu, int, str | None]] = []
         self.rebuild()
+        bind_locale_refresh(self._relabel, owner=root)
 
     @property
     def model(self) -> MenuModel:
@@ -61,16 +65,25 @@ class NativeMenuBar:
         """Rebuild the cascade structure and (re)attach it to the window."""
         menubar = tk.Menu(self._root, tearoff=0)
         self._var_refs = []
+        self._labels = []
         radio_vars: dict[str, tk.StringVar] = {}
 
         for group in self._model:
             submenu = tk.Menu(menubar, tearoff=0)
-            for item in group.items:
+            for index, item in enumerate(group.items):
                 self._add_item(submenu, item, radio_vars)
+                if item.type != "separator":
+                    self._labels.append((submenu, index, item.text))
             menubar.add_cascade(label=_translate(group.text), menu=submenu)
+            self._labels.append((menubar, menubar.index("end"), group.text))
 
         self._root["menu"] = menubar
         self._menubar = menubar
+
+    def _relabel(self) -> None:
+        """Re-translate in place; a rebuild would drop the radio selection."""
+        for menu, index, text in self._labels:
+            menu.entryconfigure(index, label=_translate(text))
 
     def _add_item(
         self,
@@ -135,3 +148,4 @@ class NativeMenuBar:
                 pass
         self._menubar = None
         self._var_refs = []
+        self._labels = []

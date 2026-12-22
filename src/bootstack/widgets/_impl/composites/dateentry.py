@@ -10,6 +10,7 @@ from bootstack.i18n.intl_format import DateFormatSpec
 
 from typing_extensions import Unpack
 
+from bootstack._core.localization import bind_locale_refresh
 from bootstack.events import ChangeEvent
 from bootstack.widgets._impl.primitives.button import Button
 from bootstack.widgets._impl.composites._dateutils import coerce_date
@@ -155,6 +156,7 @@ class DateEntry(Field):
             # date, so it must neither derive a value from it nor validate it.
             self._entry._reparse = lambda: False
             self._entry._get_validation_value = lambda: self._range_value
+            bind_locale_refresh(self._show_range)
 
             # Seed initial range
             s = self._coerce_date(start_date)
@@ -216,7 +218,7 @@ class DateEntry(Field):
 
         prev = self._range_value
         self._range_value = (s, e)
-        self.variable.set(self._format_range_display(s, e))
+        self._show_range()
 
         if prev != self._range_value:
             try:
@@ -227,6 +229,11 @@ class DateEntry(Field):
                 ))
             except Exception:
                 pass
+
+    def _show_range(self) -> None:
+        """Write the stored range to the entry in the current locale."""
+        if self._range_value is not None:
+            self.variable.set(self._format_range_display(*self._range_value))
 
     def _format_range_display(self, start: date, end: date) -> str:
         """Format a date range as 'Jan 1 – Jan 31, 2025' using value_format."""

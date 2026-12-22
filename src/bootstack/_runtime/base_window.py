@@ -22,6 +22,7 @@ import tkinter
 import warnings
 from typing import Literal, Optional, Tuple, Callable, Any, List
 
+from bootstack._core.localization import bind_locale_refresh
 from bootstack.i18n import MessageCatalog
 from bootstack._runtime.window_utilities import AnchorPoint, WindowPositioning, WindowSizing
 
@@ -169,7 +170,7 @@ class BaseWindow:
         self.title(title)
 
         # Bind locale changes
-        self.winfo_toplevel().bind("<<LocaleChanged>>", self._handle_locale_changed)
+        bind_locale_refresh(self._handle_locale_changed)
 
         # Geometry
         if size is not None:

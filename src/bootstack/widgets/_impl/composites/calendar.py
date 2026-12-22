@@ -10,6 +10,7 @@ from typing import Any, Callable, Iterable, Literal, TypedDict
 
 from babel import dates
 from babel.core import Locale
+from bootstack._core.localization import bind_locale_refresh
 from bootstack.events import DateSelectEvent
 from bootstack.widgets._impl.primitives import Button, CheckToggle, Frame, Label, Separator
 from bootstack.widgets.types import Master
@@ -190,7 +191,7 @@ class Calendar(ttk.Frame):
         self._month_views: list[dict[str, Any]] = []
 
         self._build_ui()
-        self.bind("<<LocaleChanged>>", lambda *_: self._refresh_calendar(), add="+")
+        bind_locale_refresh(self._refresh_calendar)
 
     # --- public API --------------------------------------------------
 
