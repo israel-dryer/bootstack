@@ -66,9 +66,9 @@ The `PLAN.md`/`REVIEW.md` session-boundary sequence is **retired**. A plan is wr
 
 ## Current state
 
-### ★ START HERE — next: release 0.5.1 from the `0.5.x — Patch line`
+### ★ START HERE — next: 0.5.2 on the `0.5.x — Patch line` (#599, #601)
 
-**Released: `0.5.0` (2026-12-18)** — *Dynamic labels, text_signal and modal dialog fixes* (#588, #589, #590, #594, #597 + the `textsignal=` → `text_signal=` rename), verified 11/11 by `development/verify_release.py 0.5.0`. All five issues closed. History of every release is in the archive.
+**Released: `0.5.1` (2026-12-22)** — *Date fields, dialog parents and language changes* (#552, #602, #603, #606, #607, #609), verified 11/11 by `development/verify_release.py 0.5.1`. All six issues closed. History of every release is in the archive.
 
 ⚠ **Review the `[Unreleased]` notes with the maintainer before promoting any release** (maintainer, 2026-10-15) — `RELEASE.md` Step 1, with every prior-behavior claim probed against the previous tag. The 0.4.8 review found an unreleased regression (#543) that the suite and a code review had both passed.
 
@@ -78,10 +78,10 @@ The `PLAN.md`/`REVIEW.md` session-boundary sequence is **retired**. A plan is wr
 
 | | |
 |---|---|
-| `main` | `45b91704` (2026-12-18, `Release 0.5.0`, tagged `v0.5.0`). Verify with `git rev-parse origin/main` |
+| `main` | `30c0c9b5` (2026-12-22, `Release 0.5.1`, tagged `v0.5.1`). Verify with `git rev-parse origin/main` |
 | branches | `main` only on the remote (2026-12-18) |
-| next release | `0.5.1` (patch) — #602 merged (PR #605); #606 merged (PR #608); #603 merged (PR #610); #552 and #607 merged (PR #611); #609 merged (PR #612); #599 and #601 are open on the patch line |
-| CI | `ci.yml`: `headless`, `tests` (ubuntu + windows matrix), `tests-uv`, `docs`. **No macOS leg** (#452). All jobs green on PR #600 (2026-12-18) |
+| next release | `0.5.2` (patch) — `[Unreleased]` is empty; #599 and #601 are open on the patch line, both needing checks on all three platforms |
+| CI | `ci.yml`: `headless`, `tests` (ubuntu + windows matrix), `tests-uv`, `docs`. **No macOS leg** (#452). All jobs green on `main` at `9cb59e22` (2026-12-22) |
 | `tests-uv` | Windows, uv-managed Python — **a different Tk from every other leg**, which is the whole point. First real run 2026-09-16, green. ⚠ `--python-preference only-managed` is load-bearing: without it uv may resolve the `setup-python` interpreter and the leg goes green having re-tested Tk 8.6.15 |
 | suite, Windows | CI, windows-latest py3.13: **`1762 / 22`, 35 legs** — 2026-09-16 at `65523dbb`. Local `py -3.12`: `1867 / 23`, 40 legs — 2026-11-30 at `d31c42bb` (`v0.4.10` minus the release commits). ⚠ **The two populations differ by 25 and nobody has explained why** — do not read one as a regression against the other |
 | suite, macOS | `1866 / 51`, 40 legs — 2026-12-18 at `e3976d19`, Stage Manager off, Screen Recording granted. Not comparable with Windows |
@@ -96,14 +96,9 @@ The `PLAN.md`/`REVIEW.md` session-boundary sequence is **retired**. A plan is wr
 
 ### `0.5.x — Patch line` (fixes only)
 
-- **#602 — merged (PR #605), not yet released:** a pick in one `DateField` reached every other field whose picker had been opened (since 0.2.1). `on_result` binds on the shared window; the picker now reads `dialog.result` instead.
-- **#552 + #607 — merged (PR #611), not yet released:** `<<LocaleChanged>>` is generated on the ROOT only, but refreshes were bound on each widget's own toplevel, so pop-ups and second windows never heard it. `bind_locale_refresh` now registers on the root; never bind the event on a widget or toplevel. Native menus relabel in place (a rebuild drops the radio selection). Native menus checked by hand on macOS 2026-12-22; the suite tests only their structure.
 - **Local flake, not a regression:** `test_app_config.py` fails about 8 runs in 12 on Windows, on `main` too (2026-12-22): Tk cannot read a random one of its own `.tcl` files at startup. 120 plain `tkinter.Tk()` cycles: 0 failures. Cause unknown.
-- **#603 — merged (PR #610), not yet released:** `parent=` takes any public widget, resolved to its WINDOW by `resolve_dialog_parent` (`dialogs/_impl/dialog.py`); a dialog class that stores its own `_master` must call it too.
-- **#609 — merged (PR #612), not yet released:** anchoring read the target's REQUESTED size, both for `"parent"` and after an `auto_flip`. `_get_anchor_coordinates` now reads the real size once the target is mapped. **The last fix planned for 0.5.1** — next is the release; #599 and #601 are proposed for 0.5.2.
 - **#601** — on aqua a `Select` in a modal dialog ignores mouse clicks on its options (keyboard works): the dialog's local grab drops pointer events to the pop-up toplevel. Pre-existing (same at `3963ad64`); a grab-released control picks. Likely fix: move the grab to the pop-up while open, `capture_grab`/`restore_grab` back on close (Tk's combobox does this) — but that replaces the root `<Button-1>` click-outside detection and meets #594's X11 path, so real-click checks on all three platforms. Searchable Select untested.
 - **#599:** DataTable has no usable horizontal scroll when columns overflow (Shift+wheel moves ~1 px/notch on Windows; `show_hscrollbar` is internal-only). A bug fix, not new surface — make the existing route work; adding a public `show_hscrollbar=` would need a minor. The wheel step differs per windowing system: measure on all three.
-- **#606 — merged (PR #608), not yet released:** a range `DateField` parsed its own "a - b" text as one date, so `required` always failed and each set/validate took ~1 s. In range mode the entry now validates `_range_value` and never parses.
 - **Unfiled notes.** Found fixing #579: each themed menu rebuild leaks one trace on a check item's variable (with or without a shortcut); a click on a command row's shortcut label does nothing. Noted in the 0.4.10 review: `ensure_on_screen` falls back to `screeninfo`'s FIRST monitor rather than the primary; a destroyed toolbar's menus stay in the macOS native bar. Left out of #533: a `Label()` built with no text, then given text, then an icon still shows only the icon — unfiled. On macOS with Stage Manager on, an App `position=` left of its strip opens at x≈221 — the OS's doing. #422, #447 and #469 were closed as not planned; #469 is to be revisited only if the misdelivery becomes visible in a real app. A boolean control's constructor `on_change=` is called with NO arguments while `.on_change(handler)` passes the `ChangeEvent` (found 2026-12-18; unchanged from 0.4.10).
 - **Not filed, found while fixing #207:** `bs.ContextMenu(tree)` never *opens* on a `Tree` row right-click (`TreeItem._on_right_click` breaks first; `Tree.set_context_menu()` is the supported path and works), and every `ContextMenu.add_item` raises a background `TclError: unknown color name ""` that Python never sees — a test asserting an empty `bgerror` around a menu build fails on it.
 
