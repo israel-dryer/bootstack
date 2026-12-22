@@ -8,13 +8,13 @@ and from 0.1.0 onward the project adheres to
 
 <!-- release-notes-start -->
 
-## [Unreleased]
+## [0.5.1] — Date fields, dialog parents and language changes
 
 ### Fixed
 
 - **Picking a date no longer changes other `DateField`s in the same window.** Previously, once a field's calendar had been opened, that field also took every date later picked in any other `DateField` in the window, and fired its own `on_change`, so two independent fields ended up with the same date. Typed dates were not affected. Range fields affected each other in the same way. This began in 0.2.1. ([#602](https://github.com/israel-dryer/bootstack/issues/602))
 - **A required range `DateField` now validates when a range is set.** Previously a `DateField(selection_mode="range", required=True)` always failed `validate()`, and validation in a `Form`, even with a valid range chosen, and a validation rule added to a range field received `None` instead of the range. Rules now receive the `(start, end)` tuple. ([#606](https://github.com/israel-dryer/bootstack/issues/606))
-- **Setting a range on a `DateField` no longer freezes the app.** Previously, choosing a range from the calendar, assigning `value`, creating the field with `range_start=` and `range_end=`, or validating it could each take about a second. ([#606](https://github.com/israel-dryer/bootstack/issues/606))
+- **Setting a range on a `DateField` no longer freezes the app.** Previously, choosing a range from the calendar, assigning `value`, creating the field with `range_start=` and `range_end=`, or validating it could stall the app for a second or more the first few times, and for a noticeable moment after that. ([#606](https://github.com/israel-dryer/bootstack/issues/606))
 - **Dialogs accept a bootstack widget as `parent=`.** Previously every dialog function and class, the file choosers included, raised an error when `parent=` was a widget, a `Window` or the `App`, although the documentation describes it as a parent widget. The dialog now belongs to that widget's window and opens centered on it (the font dialog still centers on the screen). `ask_date()` and `ask_date_range()` given a `parent=` now open centered on it like the other dialogs, instead of at its bottom-right corner. ([#603](https://github.com/israel-dryer/bootstack/issues/603))
 - **Menus and other windows now follow a language change.** Previously, setting `app.locale` while the app was running updated the main window only. Menu items in toolbar menus, `MenuButton`, `SelectButton` and `ContextMenu` kept the old language until a restart, as did the title, text and formatted dates and numbers in any other `Window` or open dialog. On macOS the native menus were affected too, menu titles included. ([#552](https://github.com/israel-dryer/bootstack/issues/552))
 - **`Calendar` and range `DateField`s now follow a language change.** Previously a `Calendar` kept its month and day names, and a range field kept its dates, in the old language after `app.locale` was set. The field's `on_change` does not fire, since its value is unchanged. ([#607](https://github.com/israel-dryer/bootstack/issues/607))
@@ -547,6 +547,7 @@ time, you can ignore this section.)
 - `Toolbar.add_widget` / `StatusBar.add_widget` are now class-based
   (`add_widget(WidgetClass, **kwargs)`).
 
+[0.5.1]: https://github.com/israel-dryer/bootstack/releases/tag/v0.5.1
 [0.5.0]: https://github.com/israel-dryer/bootstack/releases/tag/v0.5.0
 [0.4.10]: https://github.com/israel-dryer/bootstack/releases/tag/v0.4.10
 [0.4.9]: https://github.com/israel-dryer/bootstack/releases/tag/v0.4.9
