@@ -46,6 +46,16 @@ def _resolve_anchor_target(anchor_to: Any) -> Any:
     return internal if internal is not None else anchor_to
 
 
+def resolve_dialog_parent(parent: Any) -> Any:
+    """Unwrap a public widget to the window a dialog should belong to.
+
+    The window rather than the widget, because dialogs are documented to center
+    on their parent window. Anything else, including `None`, passes through.
+    """
+    internal = getattr(parent, "_internal", None)
+    return internal.winfo_toplevel() if internal is not None else parent
+
+
 def _call_builder(builder: Callable[..., None], content: Any) -> None:
     """Call a content builder, passing the content container only if it takes one.
 
@@ -349,7 +359,7 @@ class Dialog:
             _raw_content: bool = False,
     ):
         import tkinter
-        self._master = parent if parent else tkinter._default_root
+        self._master = resolve_dialog_parent(parent) or tkinter._default_root
         self._title = title
         self._content_builder = content_builder
         self._footer_builder = footer_builder

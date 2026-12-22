@@ -12,7 +12,8 @@ from bootstack.constants import *
 from bootstack.i18n import MessageCatalog
 from bootstack.events import Subscription
 from .dialog import (
-    DIALOG_RESULT, ButtonRole, Dialog, DialogButton, emit_dialog_result, result_target,
+    DIALOG_RESULT, ButtonRole, Dialog, DialogButton, emit_dialog_result, resolve_dialog_parent,
+    result_target,
 )
 
 ttk = SimpleNamespace(Frame=Frame, Label=Label)
@@ -95,7 +96,7 @@ class MessageDialog:
             min_size=(300, 100),
             parent=master,
         )
-        self._master = master
+        self._master = resolve_dialog_parent(master)
 
     def _create_content(self, parent: tkinter.Widget) -> None:
         """Create the message body with optional icon."""

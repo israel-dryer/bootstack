@@ -13,7 +13,7 @@ from bootstack.widgets._impl.primitives import CheckButton, Frame, Label, Separa
 from bootstack.widgets.types import Master
 from bootstack.widgets._impl.composites.textentry import TextEntry
 from bootstack._runtime.app import Window
-from bootstack.dialogs._impl.dialog import Dialog, DialogButton
+from bootstack.dialogs._impl.dialog import Dialog, DialogButton, resolve_dialog_parent
 from bootstack.widgets._impl.composites.scrollview import ScrollView
 from bootstack.widgets._impl.primitives.flexframe import FlexFrame
 from bootstack._runtime.window_utilities import AnchorPoint
@@ -208,6 +208,7 @@ class FilterDialog(ttk.Frame):
             undecorated: If True, removes window decorations and displays with a
                 border frame. Enables dismiss-on-outside-click behavior.
         """
+        master = resolve_dialog_parent(master)
         super().__init__(master)
         self._master = master if master else self.master
         self._title = title
